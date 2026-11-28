@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { profile, roles } from '@/content';
 import { HANDOVER_TOLERANCE_MONTHS, arcModel, arcSentence, parsePeriod, yearOf } from '@/lib/arc';
 import { domainLabel } from '@/lib/domain';
@@ -35,6 +36,33 @@ describe('the arc, drawn from today’s roles', () => {
     expect(model.asides).toHaveLength(1);
   });
 
+  it('is three disciplines in the order each began, with only electronics alongside', () => {
+    expect(model.lanes.map((l) => l.track)).toEqual(['Mechanical', 'Electronics', 'Programming']);
+    expect(model.lanes.map((l) => l.alongside)).toEqual([false, true, false]);
+    // No handover month is drawn for the venture: none was given (CON-DATA-001).
+    expect(model.lanes.map((l) => l.present)).toEqual([false, true, true]);
+  });
+
+  it('puts every role on exactly one lane: today, these', () => {
+    // The published record, pinned: a role that moves lane is a decision
+    // someone reads in a diff, not a recolouring nobody notices.
+    expect(model.lanes.map((l) => [l.track, l.segments.map((s) => s.company)])).toEqual([
+      ['Mechanical', ['Safran Engineering India', 'Legend Technologies', 'Tech Mahindra']],
+      ['Electronics', ['Gadjoy Repair Services']],
+      ['Programming', ['NovaSignal / NeuraSignal', 'Sanas.ai']],
+    ]);
+    expect(model.lanes.flatMap((l) => l.segments)).toHaveLength(roles.length);
+  });
+
+  it('names a second industry inside one discipline, and only where there is one', () => {
+    const eras = model.lanes.map((l) => l.eras.map((e) => e.domain));
+    expect(eras).toEqual([
+      ['aerospace', 'rail'],
+      ['entrepreneurial'],
+      ['healthcare-robotics', 'ai-native'],
+    ]);
+  });
+
   it('starts no venture before the primary lane, so the described duration is the career’s', () => {
     // arcSentence counts from the axis start, which is the earliest role of any
     // kind. Today that is a primary role; if a venture ever began first, the
@@ -56,5 +84,16 @@ describe('the arc, drawn from today’s roles', () => {
       expect(e.domain, 'a primary role without a domain would draw a grey era').toBeDefined();
       expect(domainLabel(e.domain)).toMatch(/^[A-Z]/);
     }
+  });
+});
+
+describe('the arc on paper', () => {
+  it('keeps its bars when printed', () => {
+    // The lanes are HTML and their bars are backgrounds, which browsers leave
+    // off paper unless told otherwise; an emulated print screenshot still shows
+    // them, so only the stylesheet can say (SPEC-0006 R10).
+    const css = readFileSync('src/app/globals.css', 'utf8');
+    const print = css.slice(css.indexOf('@media print'));
+    expect(print).toMatch(/\.arc-draw\s*\{[^}]*(?<!-)print-color-adjust:\s*exact;/);
   });
 });

@@ -1,6 +1,11 @@
-# SPEC — Vivekanand Balakrishnan Portfolio (v1.11)
+# SPEC — Vivekanand Balakrishnan Portfolio (v1.12)
 
 > Spec-driven contract. Code follows this; if reality diverges, update this file first.
+>
+> **v1.12 draws three disciplines** (plan four; SPEC-0006 R8, R9, R14; ADR-0019): the arc is one lane each
+> for mechanical, electronics and programming on one time axis, and colour means discipline everywhere —
+> amber, teal, blue — with an industry as a shade inside its discipline. v1.10's "one strip in the domain
+> colours" below is how it was first drawn.
 >
 > **v1.11 lets the evidence be seen** (plan three): a full-bleed strip of screened photographs after the hero
 > (SPEC-0006 R12), each frame resolving its alt and credit from the case study it links to.
@@ -165,8 +170,10 @@ constellation of ~17 clients/employers, tiered by prominence with domain-coloure
 ## 5. Design (Modern Minimal)
 
 - **Palette:** CSS variables for both schemes. Base off-white `#FAFAF7`, ink `#16161A`, muted
-  `#5B5B66`, hairline `#E6E6E0`, accent signal blue `#1D4ED8`. Two quiet domain hues at hairline
-  scale: drafting amber (aerospace), clinical teal (healthcare robotics); AI-native reuses accent.
+  `#5B5B66`, hairline `#E6E6E0`, accent signal blue `#1D4ED8`. Colour means discipline
+  (ADR-0019): amber for mechanical, teal for electronics, the accent blue for programming, and a second
+  shade of a hue for a second industry inside it — rail under aerospace, healthcare robotics under
+  AI-native. Second shades are fills beside a written name, never text.
   All ≥4.5:1 contrast in both schemes (test-enforced). Raw Tailwind colours are a smell — the one
   exception is `bg-white` behind letterboxed white-background artwork, which carries a comment.
 - **Type:** clean grotesk, large display scale, tabular numerals for metrics.

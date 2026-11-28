@@ -248,9 +248,9 @@ await check('serves every photograph in the strip', '/', async (res) => {
 
 await check('draws the arc with a computed description', '/', async (res) => {
   const html = await res.text();
-  const title = /<title id="arc-title">([^<]*)<\/title>/.exec(html)?.[1] ?? '';
+  const title = /<span id="arc-title"[^>]*>([^<]*)<\/span>/.exec(html)?.[1] ?? '';
   expect(/^The career, \d{4} to now$/.test(title), `arc title is "${title}"`);
-  const desc = /<desc id="arc-desc">([^<]*)<\/desc>/.exec(html)?.[1] ?? '';
+  const desc = /<span id="arc-desc"[^>]*>([^<]*)<\/span>/.exec(html)?.[1] ?? '';
   expect(
     /^\d+ years?(?: and \d+ months?)?, [A-Z][a-z]+ \d{4} to [A-Z][a-z]+ \d{4}, in \d+ roles? with (no gap between them|a gap of|gaps of)/.test(
       desc,

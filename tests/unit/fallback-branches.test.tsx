@@ -29,7 +29,7 @@ describe('asset paths', () => {
 
 describe('domain colours', () => {
   it('gives a named domain its own treatment', () => {
-    expect(domainColor('aerospace').text).toBe('text-domain-aero');
+    expect(domainColor('aerospace').text).toBe('text-mech');
   });
 
   it('falls back to neutral when a record has no domain', () => {
