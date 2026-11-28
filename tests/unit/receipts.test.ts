@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { receiptRefSchema } from '@/content/schema';
 import { resolveReceipt } from '@/lib/receipts';
 
 /**
@@ -66,5 +67,19 @@ describe('resolveReceipt', () => {
     );
     expect(() => resolveReceipt({ caseStudy: 'rig', doc: 'Missing' }, lookup)).toThrow(/Missing/);
     expect(() => resolveReceipt({ patent: 'EP1' }, lookup)).toThrow(/EP1/);
+    // A patent is named by its whole identifier: a prefix is a different patent.
+    expect(() => resolveReceipt({ patent: 'US12' }, lookup)).toThrow(/US12/);
+  });
+
+  it('refuses a reference that mixes two kinds, rather than keeping one and dropping the rest', () => {
+    // Found in review of #121: a `doc` added to a metrics receipt was silently dropped.
+    for (const mixed of [
+      { caseStudy: 'rig', metrics: ['40 kN'], doc: 'Type certificate TC-9' },
+      { patent: 'US123B2', caseStudy: 'rig', metrics: ['40 kN'] },
+      { caseStudy: 'rig', doc: 'Type certificate TC-9', note: 'extra' },
+    ]) {
+      expect(receiptRefSchema.safeParse(mixed).success, JSON.stringify(mixed)).toBe(false);
+    }
+    expect(receiptRefSchema.safeParse({ patent: 'US123B2' }).success).toBe(true);
   });
 });

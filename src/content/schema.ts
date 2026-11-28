@@ -53,10 +53,12 @@ export type Discipline = z.infer<typeof disciplineSchema>;
  * R16), never text written for it: a project's own metrics, a document it
  * cites, or a patent by its reference. src/lib/receipts.ts resolves it.
  */
+// Strict: a reference mixing two kinds is refused, never parsed as the first
+// that fits with the rest dropped (found in review of #121).
 export const receiptRefSchema = z.union([
-  z.object({ caseStudy: z.string().min(1), metrics: z.array(z.string().min(1)).min(1) }),
-  z.object({ caseStudy: z.string().min(1), doc: z.string().min(1) }),
-  z.object({ patent: z.string().min(1) }),
+  z.strictObject({ caseStudy: z.string().min(1), metrics: z.array(z.string().min(1)).min(1) }),
+  z.strictObject({ caseStudy: z.string().min(1), doc: z.string().min(1) }),
+  z.strictObject({ patent: z.string().min(1) }),
 ]);
 export type ReceiptRef = z.infer<typeof receiptRefSchema>;
 

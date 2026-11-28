@@ -38,6 +38,16 @@ test.describe('the hero’s receipts', () => {
     });
   }
 
+  test('prints closed, opened or not, with no cue to tap', async ({ page }) => {
+    await page.goto('');
+    await page.locator('#top details.receipt > summary').first().click();
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#top details.receipt dl').first()).toBeHidden();
+    await expect(page.locator('#top .receipt-cue').first()).toBeHidden();
+    // The number itself still prints.
+    await expect(page.locator('#top details.receipt > summary').first()).toBeVisible();
+  });
+
   test('opens with JavaScript off', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

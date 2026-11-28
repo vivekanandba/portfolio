@@ -124,7 +124,7 @@ export function Hero() {
               >
                 {years}+ yrs
               </a>{' '}
-              <span className="text-muted/80">·</span> 5 fields{' '}
+              <span className="text-muted/80">·</span> {FIELDS.length} fields{' '}
               <span className="text-muted/80">·</span>{' '}
               <Link
                 href="/work/"
@@ -161,16 +161,19 @@ function ProofReceipt({
 }) {
   return (
     <details className="receipt group">
-      <summary className="focus-visible:ring-accent -m-1 cursor-pointer list-none rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-        <span className="font-display text-ink group-hover:text-accent block text-xl leading-tight font-semibold sm:text-2xl sm:leading-8">
+      <summary className="group/summary focus-visible:ring-accent -m-1 cursor-pointer list-none rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <span className="font-display text-ink group-hover/summary:text-accent block text-xl leading-tight font-semibold sm:text-2xl sm:leading-8">
           {value}
         </span>
         <span className="text-muted text-sm">
           {label}
-          <span className="text-muted/80 group-open:text-accent whitespace-nowrap"> · receipt</span>
+          <span className="receipt-cue text-muted/80 group-open:text-accent whitespace-nowrap">
+            {' '}
+            · receipt
+          </span>
         </span>
       </summary>
-      <dl className="border-hairline mt-3 space-y-2 border-l-2 pl-3 text-xs leading-snug">
+      <dl className="receipt-body border-hairline mt-3 space-y-2 border-l-2 pl-3 text-xs leading-snug">
         <div>
           <dt className="text-muted text-[10px] font-semibold tracking-[0.14em] uppercase">
             Counts
@@ -213,6 +216,7 @@ function ProofReceipt({
               >
                 {receipt.source.label}
                 <span aria-hidden="true"> ↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             ) : (
               <span className="text-muted">No public record linked yet</span>

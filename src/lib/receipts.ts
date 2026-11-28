@@ -29,7 +29,8 @@ const sourceOf = (href: string) => ({ label: new URL(href).host, href });
 
 export function resolveReceipt(ref: ReceiptRef, lookup: Lookup): Receipt {
   if ('patent' in ref) {
-    const patent = lookup.patents.find((p) => p.reference?.startsWith(ref.patent));
+    // By its whole identifier, the reference's first field: a prefix names another patent.
+    const patent = lookup.patents.find((p) => p.reference?.split(' · ')[0] === ref.patent);
     if (!patent?.reference)
       throw new Error(`Receipt names patent ${ref.patent}, which no credential holds.`);
     return {
@@ -51,6 +52,8 @@ export function resolveReceipt(ref: ReceiptRef, lookup: Lookup): Receipt {
     }
     return { counts: doc.label, where, source: sourceOf(doc.href) };
   }
+  // Metrics before results: where a project states one value in both, under
+  // two labels, the receipt always reads the metric's.
   const all = [...(cs.metrics ?? []), ...(cs.results ?? [])];
   const counts = ref.metrics.map((value) => {
     const m = all.find((x) => x.value === value);

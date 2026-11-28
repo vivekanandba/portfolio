@@ -19,12 +19,30 @@ describe('the hero’s receipts', () => {
     expect(profile.heroProofs[0].value).toBe(profile.heroStat.value);
   });
 
-  it('cites a record that states the number', () => {
+  it('cites a record that states every figure on the card', () => {
+    // Each figure in the value and the label — 430k, 100ms, 15,000+, 4.7 —
+    // must be in what the receipt counts, not only the card's first word.
     for (const { proof, receipt } of receipts) {
-      // The claim's first word: 430k, FDA, US, 15,000+.
-      const lead = proof.value.split(/[\s/-]/)[0];
-      expect(receipt.counts, proof.value).toContain(lead);
+      const figures = `${proof.value} ${proof.label}`.match(/\d[\d.,]*\d|\d/g) ?? [];
+      for (const f of figures) expect(receipt.counts, `${proof.value}: ${f}`).toContain(f);
     }
+  });
+
+  it('cites, for each card, the record that is about it', () => {
+    // Pinned: a receipt pointing at the wrong project, document or patent is a
+    // diff someone reads, since a word like "FDA" or "US" matches many records.
+    const cited = Object.fromEntries(
+      receipts.map(({ proof, receipt }) => [proof.value, receipt.where.href]),
+    );
+    expect(cited).toEqual({
+      '430k/day': '/work/playground/',
+      'FDA-cleared': '/work/gcp-telemetry/',
+      'US patent': '#credentials',
+      '15,000+ repairs': '/work/gadjoy/',
+    });
+    const counts = (v: string) => receipts.find((r) => r.proof.value === v)!.receipt.counts;
+    expect(counts('FDA-cleared')).toMatch(/^FDA 510\(k\) clearance K213279/);
+    expect(counts('US patent')).toMatch(/^US12343195B2 · /);
   });
 
   it('links a public source where one is held, over http(s) only', () => {
