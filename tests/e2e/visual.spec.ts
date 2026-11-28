@@ -94,6 +94,14 @@ for (const scheme of ['light', 'dark'] as const) {
             el.textContent = 'January 2000';
           });
         }
+        // The pulse names the last pull request and counts the rules (SPEC-0010
+        // R12): it changes with every merge, so it is pinned the same way.
+        const pulse = page.getByTestId('pulse');
+        if ((await pulse.count()) > 0) {
+          await pulse.evaluate((el) => {
+            el.textContent = ' · last change #100 · 10 specs, 100 rules in force';
+          });
+        }
         await expect(page.locator(surface.selector).first()).toHaveScreenshot(
           `${surface.name}-${scheme}.png`,
           surface.name === 'nav' ? {} : { stylePath: 'tests/fixtures/hide-sticky-nav.css' },

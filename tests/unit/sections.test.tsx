@@ -406,6 +406,26 @@ describe('Contact', () => {
   });
 });
 
+describe('Contact pulse (SPEC-0010 R12)', () => {
+  it('links the last change to its pull request, and the specs and rules to the specs', () => {
+    render(<Contact pulse={{ pr: 122, specs: 12, rules: 165 }} />);
+    expect(screen.getByRole('link', { name: '#122' })).toHaveAttribute(
+      'href',
+      'https://github.com/vivekanandba/portfolio/pull/122',
+    );
+    expect(screen.getByRole('link', { name: '12 specs, 165 rules in force' })).toHaveAttribute(
+      'href',
+      'https://github.com/vivekanandba/portfolio/tree/main/specs',
+    );
+  });
+
+  it('names no pull request where the build could not tell', () => {
+    render(<Contact pulse={{ pr: null, specs: 12, rules: 165 }} />);
+    expect(screen.queryByText(/last change/)).toBeNull();
+    expect(screen.getByRole('link', { name: '12 specs, 165 rules in force' })).toBeInTheDocument();
+  });
+});
+
 describe('Writing (landing cards)', () => {
   it('makes the whole card the link, with the title underlining on hover', () => {
     render(<Writing />);
