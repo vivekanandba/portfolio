@@ -57,11 +57,6 @@ describe('Hero', () => {
     expect(screen.getByText('in production at sub-100ms')).toBeInTheDocument();
     expect(screen.getByText('FDA-cleared')).toBeInTheDocument();
     expect(screen.getByText('15,000+ repairs')).toBeInTheDocument();
-    // Patent is a clickable credential linking to the US patent.
-    expect(screen.getByRole('link', { name: /US patent/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining('patents.google.com'),
-    );
     // Breadth summary is computed, not hardcoded.
     const years = new Date().getFullYear() - profile.careerStartYear;
     expect(
@@ -73,6 +68,42 @@ describe('Hero', () => {
           ),
       ),
     ).toBeInTheDocument();
+  });
+
+  it('opens every headline number’s receipt: what it counts, where, and its source (SPEC-0006 R16)', () => {
+    const { container } = render(<Hero />);
+    const receipts = [...container.querySelectorAll<HTMLDetailsElement>('details.receipt')];
+    expect(receipts).toHaveLength(profile.heroProofs.length);
+    for (const [i, d] of receipts.entries()) {
+      const proof = profile.heroProofs[i];
+      // Closed until asked; the number is the control.
+      expect(d.open, proof.value).toBe(false);
+      expect(d.querySelector('summary'), proof.value).toHaveTextContent(proof.value);
+      const terms = [...d.querySelectorAll('dt')].map((t) => t.textContent);
+      expect(terms, proof.value).toEqual(['Counts', 'Where', 'Source']);
+    }
+    const byValue = (v: string) => receipts[profile.heroProofs.findIndex((p) => p.value === v)];
+    // The patent's receipt carries the registry link the card used to be.
+    expect(
+      within(byValue('US patent')).getByRole('link', { name: /patents\.google\.com/ }),
+    ).toHaveAttribute('href', expect.stringContaining('patents.google.com'));
+    expect(within(byValue('FDA-cleared')).getByText(/K213279/)).toBeInTheDocument();
+    // No public record: said in those words, not hidden.
+    expect(
+      within(byValue('430k/day')).getByText('No public record linked yet'),
+    ).toBeInTheDocument();
+    expect(within(byValue('430k/day')).getByRole('link', { name: /Playground/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/work\/playground\/?$/),
+    );
+  });
+
+  it('links the summary’s years to the journey and its project count to the index', () => {
+    render(<Hero />);
+    expect(screen.getByRole('link', { name: /\d+\+ yrs/ })).toHaveAttribute('href', '#journey');
+    expect(
+      screen.getByRole('link', { name: new RegExp(`${caseStudies.length} projects`) }),
+    ).toHaveAttribute('href', expect.stringMatching(/^\/work\/?$/));
   });
 
   it('renders the brand constellation with tiered orgs', () => {

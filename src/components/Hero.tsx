@@ -1,5 +1,7 @@
+import Link from 'next/link';
 import { asset } from '@/lib/asset';
-import { caseStudies, profile } from '@/content';
+import { caseStudies, patents, profile } from '@/content';
+import { resolveReceipt, type Receipt } from '@/lib/receipts';
 import { OrgConstellation } from './OrgConstellation';
 import { TourButtons } from './Tours';
 
@@ -13,19 +15,13 @@ const FIELDS = [
   'Medical Robotics',
   'AI',
 ];
-// The granted patent (Jul 2025). The earlier US20230329668A1 is only the
-// pre-grant application publication, so linking it undercut "patent granted".
-const PATENT_URL = 'https://patents.google.com/patent/US12343195B2';
-// One story-proof per career era (resume-verbatim claims) — each is a narrative,
-// not a bare number: zero-to-one speed, regulated-industry rigor, IP, founder grit.
-const PROOFS: { value: string; label: string; href?: string }[] = [
-  // Scale under a hard real-time budget — the value comes from content so the
-  // number has one source of truth (see profile.heroStat).
-  { value: profile.heroStat.value, label: 'in production at sub-100ms' },
-  { value: 'FDA-cleared', label: 'robotic platform, cloud stack' },
-  { value: 'US patent', label: 'vascular-flow imaging', href: PATENT_URL },
-  { value: '15,000+ repairs', label: '4.7★ · my own business' },
-];
+// One story-proof per era, each opening its receipt (SPEC-0006 R16): what it
+// counts, where, and where to check it — resolved from records the site
+// already holds, so the card cannot claim a source the record does not cite.
+const PROOFS = profile.heroProofs.map((p) => ({
+  ...p,
+  receipt: resolveReceipt(p.receipt, { caseStudies, patents }),
+}));
 
 /** Above-the-fold identity: name + positioning claim on the left, a dense track-record panel on the right. */
 export function Hero() {
@@ -111,29 +107,31 @@ export function Hero() {
               Track record
             </p>
 
-            {/* One story-proof per era, 2×2. */}
-            <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5">
-              {PROOFS.map((p) =>
-                p.href ? (
-                  <a
-                    key={p.value}
-                    href={p.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group no-underline"
-                  >
-                    <Proof value={p.value} label={p.label} link />
-                  </a>
-                ) : (
-                  <Proof key={p.value} value={p.value} label={p.label} />
-                ),
-              )}
+            {/* One story-proof per era, 2×2, each a native disclosure: the
+                receipt opens without JavaScript (SPEC-0006 R16). */}
+            <div className="mt-5 grid grid-cols-2 items-start gap-x-6 gap-y-5">
+              {PROOFS.map((p) => (
+                <ProofReceipt key={p.value} value={p.value} label={p.label} receipt={p.receipt} />
+              ))}
             </div>
 
             {/* Computed breadth summary. */}
             <p className="tabular border-hairline text-ink mt-6 border-t pt-4 text-sm font-medium">
-              {years}+ yrs <span className="text-muted/80">·</span> 5 fields{' '}
-              <span className="text-muted/80">·</span> {caseStudies.length} projects
+              {/* Each count links to what it counts (R16); the five fields are listed below. */}
+              <a
+                href="#journey"
+                className="text-ink hover:text-accent decoration-hairline hover:decoration-accent underline underline-offset-2"
+              >
+                {years}+ yrs
+              </a>{' '}
+              <span className="text-muted/80">·</span> {FIELDS.length} fields{' '}
+              <span className="text-muted/80">·</span>{' '}
+              <Link
+                href="/work/"
+                className="text-ink hover:text-accent decoration-hairline hover:decoration-accent underline underline-offset-2"
+              >
+                {caseStudies.length} projects
+              </Link>
             </p>
 
             {/* 5 fields — enumerated so the count is self-evident. */}
@@ -152,20 +150,80 @@ export function Hero() {
   );
 }
 
-function Proof({ value, label, link }: { value: string; label: string; link?: boolean }) {
+function ProofReceipt({
+  value,
+  label,
+  receipt,
+}: {
+  value: string;
+  label: string;
+  receipt: Receipt;
+}) {
   return (
-    <div>
-      <span
-        className={`font-display text-ink block text-xl leading-tight font-semibold sm:text-2xl sm:leading-8 ${
-          link ? 'group-hover:text-accent' : ''
-        }`}
-      >
-        {value}
-      </span>
-      <span className={`text-muted text-sm ${link ? 'group-hover:text-ink' : ''}`}>
-        {label}
-        {link && <span aria-hidden="true"> ↗</span>}
-      </span>
-    </div>
+    <details className="receipt group">
+      <summary className="group/summary focus-visible:ring-accent -m-1 cursor-pointer list-none rounded-md p-1 focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+        <span className="font-display text-ink group-hover/summary:text-accent block text-xl leading-tight font-semibold sm:text-2xl sm:leading-8">
+          {value}
+        </span>
+        <span className="text-muted text-sm">
+          {label}
+          <span className="receipt-cue text-muted/80 group-open:text-accent whitespace-nowrap">
+            {' '}
+            · receipt
+          </span>
+        </span>
+      </summary>
+      <dl className="receipt-body border-hairline mt-3 space-y-2 border-l-2 pl-3 text-xs leading-snug">
+        <div>
+          <dt className="text-muted text-[10px] font-semibold tracking-[0.14em] uppercase">
+            Counts
+          </dt>
+          <dd className="text-ink">{receipt.counts}</dd>
+        </div>
+        <div>
+          <dt className="text-muted text-[10px] font-semibold tracking-[0.14em] uppercase">
+            Where
+          </dt>
+          <dd>
+            {receipt.where.href.startsWith('/') ? (
+              <Link
+                href={receipt.where.href}
+                className="text-ink hover:text-accent decoration-hairline hover:decoration-accent underline underline-offset-2"
+              >
+                {receipt.where.label}
+              </Link>
+            ) : (
+              <a
+                href={receipt.where.href}
+                className="text-ink hover:text-accent decoration-hairline hover:decoration-accent underline underline-offset-2"
+              >
+                {receipt.where.label}
+              </a>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted text-[10px] font-semibold tracking-[0.14em] uppercase">
+            Source
+          </dt>
+          <dd>
+            {receipt.source ? (
+              <a
+                href={receipt.source.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink hover:text-accent decoration-hairline hover:decoration-accent underline underline-offset-2"
+              >
+                {receipt.source.label}
+                <span aria-hidden="true"> ↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <span className="text-muted">No public record linked yet</span>
+            )}
+          </dd>
+        </div>
+      </dl>
+    </details>
   );
 }

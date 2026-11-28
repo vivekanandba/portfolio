@@ -325,6 +325,12 @@
       clip-path: none;
       transition: none;
     }
+    /* Receipts stay closed on paper, opened or not, and lose the cue to tap
+       (SPEC-0006 R16): every source is on the page each one names. */
+    details.receipt .receipt-body,
+    details.receipt .receipt-cue {
+      display: none;
+    }
     /* Paper has no buttons: every panel prints, stacked (SPEC-0006 R15), and
        paper does not scroll, so the photographs wrap. */
     .js [data-arc-panel]:not([data-open]) {
