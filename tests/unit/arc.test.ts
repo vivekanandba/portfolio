@@ -251,6 +251,15 @@ describe('lanes', () => {
     expect(() => arcModel(roles, at)).toThrow(/Mechanical.*A.*V.*alongside/s);
   });
 
+  it('refuses a full-time role the next one would leave with no months, in either order', () => {
+    // Two lanes, one start month: the earlier bar would yield to nothing and
+    // be drawn as "2020 → 2019 · 0 months" (found in review of #119).
+    const x = role('X', 'Jan 2020 – Feb 2020', 'aero', undefined, 'Mechanical');
+    const y = role('Y', 'Jan 2020 – Present', 'ai', undefined, 'Programming');
+    expect(() => arcModel([x, y], at)).toThrow(/X.*Y.*same month/s);
+    expect(() => arcModel([y, x], at)).toThrow();
+  });
+
   it('refuses two ventures in one lane at once, and allows them one after the other', () => {
     const base = role('A', 'Jan 2011 – Present', 'aero', undefined, 'Mechanical');
     const overlapping = [

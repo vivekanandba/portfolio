@@ -43,10 +43,15 @@ describe('the arc, drawn from today’s roles', () => {
     expect(model.lanes.map((l) => l.present)).toEqual([false, true, true]);
   });
 
-  it('puts every role on exactly one lane, the lane of its own discipline', () => {
-    const drawn = model.lanes.flatMap((l) => l.segments.map((s) => [s.company, l.track]));
-    expect(drawn).toHaveLength(roles.length);
-    for (const r of roles) expect(drawn).toContainEqual([r.company, r.track]);
+  it('puts every role on exactly one lane: today, these', () => {
+    // The published record, pinned: a role that moves lane is a decision
+    // someone reads in a diff, not a recolouring nobody notices.
+    expect(model.lanes.map((l) => [l.track, l.segments.map((s) => s.company)])).toEqual([
+      ['Mechanical', ['Safran Engineering India', 'Legend Technologies', 'Tech Mahindra']],
+      ['Electronics', ['Gadjoy Repair Services']],
+      ['Programming', ['NovaSignal / NeuraSignal', 'Sanas.ai']],
+    ]);
+    expect(model.lanes.flatMap((l) => l.segments)).toHaveLength(roles.length);
   });
 
   it('names a second industry inside one discipline, and only where there is one', () => {

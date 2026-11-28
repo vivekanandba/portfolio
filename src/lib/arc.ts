@@ -182,6 +182,11 @@ export function arcModel<D extends string, T extends string>(
           `${s.role.company} and ${next.role.company} overlap by ${overlap} months, more than HANDOVER_TOLERANCE_MONTHS (${HANDOVER_TOLERANCE_MONTHS}). Two roles held at once need a decision about how to draw them, not a silent overlap (SPEC-0006 R9).`,
         );
       }
+      if (next.start <= s.start) {
+        throw new Error(
+          `${s.role.company} and ${next.role.company} begin the same month, so ${s.role.company} would yield to ${next.role.company} at once and be drawn with no months. Two roles begun together need a decision about how to draw them (SPEC-0006 R9).`,
+        );
+      }
       handovers.push({ from: s.role.company, to: next.role.company, months: overlap });
       to = next.start;
     } else if (next && next.start > to) {

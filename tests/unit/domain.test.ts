@@ -35,9 +35,12 @@ describe('domainColor', () => {
     expect(new Set(fills).size).toBe(fills.length);
     for (const d of domainSchema.options) {
       const c = domainColor(d);
-      // One token behind bg, border and fill: a dot, a rule and a bar agree.
-      expect(c.border).toBe(c.bg.replace(/^bg-/, 'border-'));
+      // A dot, a rule and a bar share the industry's shade.
       expect(c.fill).toBe(c.bg.replace(/^bg-/, 'fill-'));
+      // A ring is a line on its own, so it takes the discipline's text colour,
+      // which holds 4.5:1; a second shade drawn as a 1px ring did not (rail,
+      // 2.15:1 on paper, found in review of #119).
+      expect(c.border, d).toBe(c.text.replace(/^text-/, 'border-'));
     }
   });
 });
@@ -61,7 +64,7 @@ describe('disciplineOf', () => {
     }
   });
 
-  it('gives a discipline the swatch of the industry it began in', () => {
+  it('gives a discipline its main shade as its swatch, whichever industry came first', () => {
     expect(disciplineColor('Mechanical')).toEqual({ text: 'text-mech', bg: 'bg-era-aero' });
     expect(disciplineColor('Electronics')).toEqual({ text: 'text-elec', bg: 'bg-era-elec' });
     expect(disciplineColor('Programming')).toEqual({ text: 'text-accent', bg: 'bg-era-ai' });

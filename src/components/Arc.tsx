@@ -78,7 +78,7 @@ export function Arc({ roles = allRoles, now }: ArcProps) {
                 <div className="relative h-4">
                   {lane.eras.map((era) => (
                     <span
-                      key={`${era.domain}-${era.startYear}`}
+                      key={`${era.domain}-${era.x}`}
                       data-arc-era={era.domain}
                       style={{ left: pct(era.x), width: pct(era.w) }}
                       className="text-muted absolute top-0 block overflow-hidden pr-1 text-[11px] leading-4 font-semibold tracking-[0.12em] text-ellipsis whitespace-nowrap uppercase"
@@ -104,7 +104,7 @@ export function Arc({ roles = allRoles, now }: ArcProps) {
                   <div className="bg-hairline/60 absolute inset-0 rounded-[3px]" />
                   {lane.segments.map((s) => (
                     <div
-                      key={s.company}
+                      key={`${s.company}-${s.from}`}
                       data-arc-role={s.company}
                       style={{
                         left: pct(s.x),

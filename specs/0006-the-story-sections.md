@@ -31,8 +31,8 @@ disagree with them.
 - **R8.** The Arc section opens with the fifteen years drawn as one lane per discipline on one time
   axis, in the order each discipline began. A lane's bars are the roles of that discipline; an
   industry inside it is a shade of the discipline's hue (R14) with its name written above the bar
-  where it begins; a discipline only ever run alongside full-time work is a thinner bar and says
-  "alongside". Each lane states the years it spans and about how many they come to. Beneath the lanes
+  where it begins; a discipline only ever run alongside full-time work is a thinner bar, says
+  "alongside", and writes the venture's name above its bar instead. Each lane states the years it spans and about how many they come to. Beneath the lanes
   run the start year at the left edge, five-year ticks and "now" at the right. Nothing else goes on
   it — no project dots, no turning-point markers. Its job is what the beats cannot state: how long,
   that the full-time work is unbroken, that it is three disciplines and not one career relabelled,
@@ -82,8 +82,10 @@ disagree with them.
   aerospace and rail, AI-native and healthcare robotics — and community work, which belongs to no
   discipline, stays neutral. One table in `src/lib/domain.ts` assigns each domain its discipline and
   every dot, rule and label on the site reads the one map, so an era looks the same wherever it
-  appears. A second shade is a fill beside a written name, never a text colour and never the only
-  thing that tells two industries apart; the three text colours hold 4.5:1 on paper in both schemes.
+  appears. A second shade is a fill, never a text colour or a ring (a ring takes the discipline's
+  text colour), and it is not relied on to say which industry: on the arc its name is written above
+  it, and elsewhere the mark sits beside a title that names the work. The three text colours hold
+  4.5:1 on paper in both schemes.
 
 ## Verification
 

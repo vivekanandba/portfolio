@@ -26,7 +26,7 @@ only electronics on the page, was grey: the discipline he names second had no co
 
 Hue carries the discipline. Shade carries the industry inside it.
 
-| Discipline  | Hue   | Industries, first shade then second |
+| Discipline  | Hue   | Industries, main shade then second  |
 | ----------- | ----- | ----------------------------------- |
 | Mechanical  | amber | aerospace, then rail                |
 | Electronics | teal  | the repair venture                  |
@@ -52,10 +52,15 @@ becomes a second shade of blue. Every dot, rule and label that reads `domainColo
 it in one commit, because one map is read everywhere: the strip of photographs, Turning Points, the
 journey, the project index and the organisation diagram. Rail and the venture stop being grey.
 
-A second shade is close to its surface on purpose, near or below 3:1, so it is a labelled fill and
-never a text colour, and it is never the only thing that tells two industries apart: wherever two
-shades of one hue meet, the industry's name is written beside them (SPEC-0006 R14). Text takes one
-of three tokens, which `tests/contract/tokens.test.ts` holds at 4.5:1 on paper in both schemes.
+A second shade is close to its surface on purpose, near or below 3:1, so it is a fill and never a
+text colour or a ring; a ring takes the discipline's text colour. The shade is not relied on to say
+which industry: on the arc every shade has its industry's name written above it, and everywhere else
+— the photographs' rules, the Turning Points dots, the journey's markers — the mark sits beside a
+title that names the work, and what the mark carries is the discipline, by hue (SPEC-0006 R14).
+Text takes one of three tokens, which `tests/contract/tokens.test.ts` holds at 4.5:1 on paper in
+both schemes. _Amended in review of #119, before merge: the first draft said a second shade was
+never the only thing telling two industries apart anywhere, which the strip and Turning Points did
+not meet, and drew the journey's rings in the second shade, which put rail at 2.15:1._
 
 The old sentence in the schema, that colours never derive from track labels, is retired: they
 still derive from `domain`, and `track` is now checked against it instead of being ignored.

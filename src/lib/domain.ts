@@ -7,8 +7,9 @@ type DomainClasses = { text: string; bg: string; border: string; fill: string };
  * shade means industry. Text takes the discipline's colour, so aerospace and
  * rail both write in amber; a fill takes the industry's own shade, so two
  * industries inside one discipline stay two. A second shade is a fill beside a
- * label, never text and never the only thing telling two industries apart.
- * Community work has no discipline and stays neutral.
+ * label, never text. A ring is a line on its own, so `border` takes the
+ * discipline's text colour, which holds 4.5:1; a second shade drawn as a 1px
+ * ring did not. Community work has no discipline and stays neutral.
  *
  * Class strings are complete literals — Tailwind's scanner cannot see
  * constructed names, so never template these.
@@ -17,31 +18,31 @@ const DOMAIN_CLASSES: Record<Domain, DomainClasses> = {
   aerospace: {
     text: 'text-mech',
     bg: 'bg-era-aero',
-    border: 'border-era-aero',
+    border: 'border-mech',
     fill: 'fill-era-aero',
   },
   rail: {
     text: 'text-mech',
     bg: 'bg-era-rail',
-    border: 'border-era-rail',
+    border: 'border-mech',
     fill: 'fill-era-rail',
   },
   entrepreneurial: {
     text: 'text-elec',
     bg: 'bg-era-elec',
-    border: 'border-era-elec',
+    border: 'border-elec',
     fill: 'fill-era-elec',
   },
   'healthcare-robotics': {
     text: 'text-accent',
     bg: 'bg-era-health',
-    border: 'border-era-health',
+    border: 'border-accent',
     fill: 'fill-era-health',
   },
   'ai-native': {
     text: 'text-accent',
     bg: 'bg-era-ai',
-    border: 'border-era-ai',
+    border: 'border-accent',
     fill: 'fill-era-ai',
   },
   community: { text: 'text-muted', bg: 'bg-muted', border: 'border-muted', fill: 'fill-muted' },
@@ -65,7 +66,7 @@ export function disciplineOf(domain?: Domain): Discipline | null {
   return domain ? DISCIPLINE_OF[domain] : null;
 }
 
-/** A discipline's own colour: its text, and the swatch of the industry it began in. */
+/** A discipline's own colour: its text, and its main shade as the swatch. */
 const DISCIPLINE_CLASSES: Record<Discipline, { text: string; bg: string }> = {
   Mechanical: { text: 'text-mech', bg: 'bg-era-aero' },
   Electronics: { text: 'text-elec', bg: 'bg-era-elec' },
