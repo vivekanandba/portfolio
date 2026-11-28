@@ -89,8 +89,8 @@ disagree with them.
   it, and elsewhere the mark sits beside a title that names the work. The three text colours hold
   4.5:1 on paper in both schemes.
 - **R15.** Each industry on the arc opens a panel. Its label and its bars together are one button
-  that says which era it opens and whether it is open; one panel is open at a time, the first in
-  time opens on load, a link to `#arc-<industry>` opens that one, and the left and right arrow keys
+  that says which era it opens and whether it is open; one panel is open at a time and pressing the open one leaves it open, the
+  first in time opens on load, a link to `#arc-<industry>` opens that one, and the left and right arrow keys
   move between the eras in time order. A panel holds what the site already holds about that era,
   derived and never written for it: its beat (R4), its roles with their periods, its turning points
   linked to their records, its projects linked to their pages, and its photographs from the strip

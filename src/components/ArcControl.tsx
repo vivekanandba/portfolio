@@ -2,7 +2,8 @@
 
 import { useEffect } from 'react';
 
-const KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Home', 'End'];
+// Left and right only (R15): up, down, Home and End go on scrolling the page.
+const KEYS = ['ArrowRight', 'ArrowLeft'];
 
 /**
  * One panel at a time from the arc (SPEC-0006 R15). The panels and their
@@ -40,22 +41,19 @@ export function ArcControl({ within }: { within: string }) {
       if (!b || !KEYS.includes(e.key)) return;
       const all = buttons();
       const i = all.indexOf(b);
-      const next =
-        e.key === 'Home'
-          ? 0
-          : e.key === 'End'
-            ? all.length - 1
-            : e.key === 'ArrowRight' || e.key === 'ArrowDown'
-              ? Math.min(i + 1, all.length - 1)
-              : Math.max(i - 1, 0);
+      const next = e.key === 'ArrowRight' ? Math.min(i + 1, all.length - 1) : Math.max(i - 1, 0);
       e.preventDefault();
       all[next].focus();
     };
     // A hidden panel cannot be scrolled to, so the browser did not; once it is
     // open, bring it into view.
+    // The target may be a panel or something inside one: open the panel that holds it.
     const openTarget = () => {
       const id = window.location.hash.slice(1);
-      if (id && open(id)) document.getElementById(id)?.scrollIntoView?.({ block: 'start' });
+      const target = id ? document.getElementById(id) : null;
+      const panel = target?.closest<HTMLElement>('[data-arc-panel]');
+      if (panel && root.contains(panel) && open(panel.id))
+        target!.scrollIntoView?.({ block: 'start' });
     };
 
     root.addEventListener('click', onClick);

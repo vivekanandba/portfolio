@@ -325,9 +325,14 @@
       clip-path: none;
       transition: none;
     }
-    /* Paper has no buttons: every panel prints, stacked (SPEC-0006 R15). */
+    /* Paper has no buttons: every panel prints, stacked (SPEC-0006 R15), and
+       paper does not scroll, so the photographs wrap. */
     .js [data-arc-panel]:not([data-open]) {
       display: block;
+    }
+    [data-arc-photos] {
+      flex-wrap: wrap;
+      overflow: visible;
     }
     /* The arc's bars are backgrounds, which browsers leave off paper by
        default; without this the lanes print as empty tracks (SPEC-0006 R10). */
@@ -409,8 +414,12 @@
     }
     .icon-in,
     .palette-backdrop,
-    .palette-panel,
-    .arc-panel {
+    .palette-panel {
+      animation: none;
+    }
+    /* The same selector as the rule that starts the fade: a media query adds
+       no weight, so a plain .arc-panel lost to it (found in review of #120). */
+    .js .arc-panel[data-open] {
       animation: none;
     }
     .disclosure {

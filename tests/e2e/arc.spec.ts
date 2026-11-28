@@ -68,6 +68,11 @@ test.describe('the arc’s panels', () => {
     expect(await visiblePanels(page)).toEqual(['arc-rail']);
     await expect(rail).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#arc-rail')).toContainText(/No photograph of my own work/);
+    // At once under reduced motion: the stilling rule must outrank the one that
+    // starts the fade, or the media query is decoration (found in review of #120).
+    expect(
+      await page.locator('#arc-rail').evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe('none');
   });
 
   test('moves between eras with the arrow keys and opens one with Enter', async ({ page }) => {
@@ -87,6 +92,13 @@ test.describe('the arc’s panels', () => {
     await hydrated(page);
     expect(await visiblePanels(page)).toEqual(['arc-healthcare-robotics']);
     await expect(page.locator('#arc-healthcare-robotics')).toBeInViewport();
+    // Just below the sticky bar, as every other anchor lands: the page's own
+    // scroll-padding clears it, and a second margin on the target doubled it.
+    const top = await page
+      .locator('#arc-healthcare-robotics')
+      .evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    expect(top).toBeGreaterThanOrEqual(60);
+    expect(top).toBeLessThanOrEqual(100);
   });
 
   test('gives every era a target a thumb can hit, at the narrowest phone', async ({ page }) => {
@@ -122,5 +134,16 @@ test.describe('the arc’s panels', () => {
     await hydrated(page);
     await page.emulateMedia({ media: 'print' });
     expect(await visiblePanels(page)).toHaveLength(5);
+    // Every photograph on the paper, not only the ones that fit the first row.
+    const cut = await page.locator('[data-arc-panel] figure').evaluateAll((figs) =>
+      figs
+        .filter((f) => {
+          const panel = f.closest('[data-arc-panel]')!.getBoundingClientRect();
+          const r = f.getBoundingClientRect();
+          return r.right > panel.right + 1 || r.left < panel.left - 1;
+        })
+        .map((f) => f.querySelector('img')?.getAttribute('alt')),
+    );
+    expect(cut).toEqual([]);
   });
 });

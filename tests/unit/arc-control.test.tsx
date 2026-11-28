@@ -156,11 +156,20 @@ describe('<ArcControl />', () => {
     expect(document.activeElement).toBe(button(/^Rail/));
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
     expect(document.activeElement).toBe(button(/^V,/));
-    fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(document.activeElement).toBe(button(/^AI-Native/));
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(button(/^AI-Native/));
-    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    // The last stays last.
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(button(/^AI-Native/));
+    // Only left and right (R15): up, down, Home and End still scroll the page.
+    for (const key of ['ArrowUp', 'ArrowDown', 'Home', 'End']) {
+      const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+      document.activeElement!.dispatchEvent(e);
+      expect(e.defaultPrevented, key).toBe(false);
+      expect(document.activeElement, key).toBe(button(/^AI-Native/));
+    }
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
     expect(document.activeElement).toBe(button(/^Aerospace/));
     // Moving focus opens nothing; a press does.
     expect(isOpen('arc-aerospace')).toBe(true);
@@ -177,6 +186,13 @@ describe('<ArcControl />', () => {
     });
     expect(isOpen('arc-ai-native')).toBe(true);
     expect(isOpen('arc-rail')).toBe(false);
+  });
+
+  it('opens the panel that holds what a link points at', () => {
+    window.location.hash = '#arc-rail-title';
+    mount();
+    expect(isOpen('arc-rail')).toBe(true);
+    expect(isOpen('arc-aerospace')).toBe(false);
   });
 
   it('ignores a hash that names no panel', () => {

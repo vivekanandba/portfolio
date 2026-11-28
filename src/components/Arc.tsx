@@ -241,7 +241,7 @@ function ArcPanelView({ panel: p, open }: { panel: Panel; open: boolean }) {
       data-arc-panel=""
       data-open={open ? '' : undefined}
       aria-labelledby={`${p.id}-title`}
-      className="arc-panel border-hairline bg-card scroll-mt-24 rounded-2xl border p-6 sm:p-8"
+      className="arc-panel border-hairline bg-card rounded-2xl border p-6 sm:p-8"
     >
       {/* The heading carries the discipline and the span, so it never repeats a
           beat's title: two beats are named for their industry or venture. */}
@@ -318,7 +318,10 @@ function ArcPanelView({ panel: p, open }: { panel: Panel; open: boolean }) {
         {p.frames.length > 0 ? (
           // One row that scrolls sideways under the thumb, at every width: seven
           // aerospace frames wrapped into four rows on a phone.
-          <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2">
+          <ul
+            data-arc-photos=""
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-2"
+          >
             {p.frames.map((f) => (
               <li key={f.file} className="w-44 shrink-0 snap-start sm:w-52">
                 <figure>
