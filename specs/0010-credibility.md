@@ -41,6 +41,11 @@ change to it has to keep.
   closed when the page loads, with one control that opens or closes all of them. The highlights are
   the same words in the served HTML. Folded, the section is held to a height budget on a phone by an
   end-to-end test.
+- **R12.** The footer says how the site is kept: the last change, linked to its pull request, and
+  how many specs and numbered rules are in force, linked to them. Both are read from the repository
+  when the site is built, never typed. Where the build cannot tell which pull request the last
+  change came from, it names none rather than guessing; the counts come from the spec files
+  themselves.
 
 ## Verification
 
@@ -48,6 +53,7 @@ change to it has to keep.
 npx vitest run tests/unit/recommendations-page.test.tsx tests/unit/interaction-layer.test.tsx
 npx vitest run tests/contract/legend-era.test.ts       # R4, R5
 npx vitest run tests/unit/fold.test.tsx                # R11
+npx vitest run tests/unit/pulse.test.ts tests/contract/pulse.test.ts   # R12, read from the repository
 npx playwright test tests/e2e/fold.spec.ts             # R11 in a browser
 npx vitest run tests/contract/content.test.ts          # R1, R2, R6
 npm run test:visual                                    # the footer baseline
@@ -66,9 +72,10 @@ fix.
 
 ## Revisions
 
-| Date       | Change                                                                                                                                                                                                                                      | Covered by                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 2026-11-28 | R11 added (plan four, move 1): the Career Timeline folds its highlights, the same way and in the same change as Turning Points (SPEC-0006 R13). It was 2,276px on a 412px phone on 2026-11-27. Vivek agreed to the fold on 2026-11-28.      | `tests/unit/fold.test.tsx`, `tests/e2e/fold.spec.ts`                                         |
-| 2026-10-10 | R10 added (plan three, PR-C): one pulled quote on a full-bleed band above the testimonial cards, chosen by a `pullQuote` flag in content. The audit behind plan three: four identical bordered cards and twelve sections from one template. | `tests/unit/sections.test.tsx`, `tests/contract/content.test.ts`, `tests/e2e/visual.spec.ts` |
-| 2026-10-02 | R9 added (plan two, PR-4): the footer closes on a line in my voice, from `profile.closingLine`.                                                                                                                                             | `tests/unit/sections.test.tsx`                                                               |
-| 2026-09-20 | Written with R1–R8, gathering ADR-0001 and the Legend-era date decision of 2026-09-13.                                                                                                                                                      | `tests/contract/legend-era.test.ts`                                                          |
+| Date       | Change                                                                                                                                                                                                                                                                                                                                                                                             | Covered by                                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-28 | R12 added (plan four, move 6): a pulse in the footer. The page said it was checkable and had a month for when it was last built; now it also names the last change, linked to its pull request, and the specs and rules in force, all read from the repository at build time. The commit subject itself is not shown: it is not words written for the site. Tests were written first and were red. | `tests/unit/pulse.test.ts`, `tests/contract/pulse.test.ts`, `tests/unit/sections.test.tsx`, `tests/e2e/visual.spec.ts` |
+| 2026-11-28 | R11 added (plan four, move 1): the Career Timeline folds its highlights, the same way and in the same change as Turning Points (SPEC-0006 R13). It was 2,276px on a 412px phone on 2026-11-27. Vivek agreed to the fold on 2026-11-28.                                                                                                                                                             | `tests/unit/fold.test.tsx`, `tests/e2e/fold.spec.ts`                                                                   |
+| 2026-10-10 | R10 added (plan three, PR-C): one pulled quote on a full-bleed band above the testimonial cards, chosen by a `pullQuote` flag in content. The audit behind plan three: four identical bordered cards and twelve sections from one template.                                                                                                                                                        | `tests/unit/sections.test.tsx`, `tests/contract/content.test.ts`, `tests/e2e/visual.spec.ts`                           |
+| 2026-10-02 | R9 added (plan two, PR-4): the footer closes on a line in my voice, from `profile.closingLine`.                                                                                                                                                                                                                                                                                                    | `tests/unit/sections.test.tsx`                                                                                         |
+| 2026-09-20 | Written with R1–R8, gathering ADR-0001 and the Legend-era date decision of 2026-09-13.                                                                                                                                                                                                                                                                                                             | `tests/contract/legend-era.test.ts`                                                                                    |
