@@ -1,6 +1,10 @@
-# SPEC — Vivekanand Balakrishnan Portfolio (v1.12)
+# SPEC — Vivekanand Balakrishnan Portfolio (v1.13)
 
 > Spec-driven contract. Code follows this; if reality diverges, update this file first.
+>
+> **v1.13 makes the arc the control** (plan four; SPEC-0006 R4, R15): each industry on the arc opens a panel
+> of its beat, roles, turning points, projects and photographs, all derived; the five beat columns become the
+> panels' opening text. Stacked, with no control, when JavaScript is off.
 >
 > **v1.12 draws three disciplines** (plan four; SPEC-0006 R8, R9, R14; ADR-0019): the arc is one lane each
 > for mechanical, electronics and programming on one time axis, and colour means discipline everywhere —
