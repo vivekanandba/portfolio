@@ -102,6 +102,10 @@ export type LaneEra<D extends string = string> = {
   startYear: number;
   x: number;
   w: number;
+  /** Month indices, `to` exclusive: the era's own span inside its lane. */
+  from: number;
+  to: number;
+  present: boolean;
 };
 
 /**
@@ -254,6 +258,8 @@ export function arcModel<D extends string, T extends string>(
       if (last && last.domain === s.domain) {
         last.companies.push(s.company);
         last.w = s.x + s.w - last.x;
+        last.to = s.to;
+        last.present = s.present;
       } else {
         laneEras.push({
           domain: s.domain,
@@ -261,6 +267,9 @@ export function arcModel<D extends string, T extends string>(
           startYear: yearOf(s.from),
           x: s.x,
           w: s.w,
+          from: s.from,
+          to: s.to,
+          present: s.present,
         });
       }
     }

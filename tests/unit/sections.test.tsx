@@ -100,18 +100,33 @@ describe('Hero', () => {
 });
 
 describe('About (The Arc)', () => {
-  it('renders every arc beat title', () => {
+  it('shows every beat once, as the opening of its industry’s panel (SPEC-0006 R4)', () => {
     render(<About />);
     for (const beat of profile.arc) {
       // As a heading: the arc above names the venture too.
-      expect(screen.getByRole('heading', { name: beat.title })).toBeInTheDocument();
+      const headings = screen.getAllByRole('heading', { name: beat.title });
+      expect(headings, beat.title).toHaveLength(1);
+      expect(headings[0].closest('[data-arc-panel]'), beat.title).not.toBeNull();
     }
   });
 
-  it('draws the fifteen years as an image whose description is computed from the roles', () => {
+  it('gives every industry on the arc one button and one panel (SPEC-0006 R15)', () => {
     render(<About />);
     const model = arcModel(roles);
-    const arc = screen.getByRole('img', { name: /2011/ });
+    const eras = model.lanes.flatMap((l) => l.eras);
+    const buttons = [...document.querySelectorAll('#about [data-arc-open]')];
+    expect(buttons).toHaveLength(eras.length);
+    for (const b of buttons) {
+      const target = document.getElementById(b.getAttribute('aria-controls') ?? '');
+      expect(target?.hasAttribute('data-arc-panel'), b.getAttribute('aria-label') ?? '').toBe(true);
+    }
+    expect(document.querySelectorAll('#about [data-arc-panel]')).toHaveLength(eras.length);
+  });
+
+  it('draws the fifteen years as a group whose description is computed from the roles', () => {
+    render(<About />);
+    const model = arcModel(roles);
+    const arc = screen.getByRole('group', { name: /2011/ });
     expect(arc).toHaveAccessibleName(expect.stringContaining(arcSentence(model, domainLabel)));
     expect(arc.querySelector('#arc-title')?.textContent).toBe(
       `The career, ${yearOf(model.axis.start)} to now`,
@@ -129,7 +144,7 @@ describe('About (The Arc)', () => {
   it('is three disciplines in the order each began, the middle one alongside', () => {
     render(<About />);
     const lanes = [
-      ...screen.getByRole('img', { name: /2011/ }).querySelectorAll('[data-arc-lane]'),
+      ...screen.getByRole('group', { name: /2011/ }).querySelectorAll('[data-arc-lane]'),
     ];
     expect(lanes.map((l) => (l as HTMLElement).dataset.arcLane)).toEqual([
       'Mechanical',
@@ -142,7 +157,7 @@ describe('About (The Arc)', () => {
   it('names every industry where it begins, and a venture by its company — the visible alternative', () => {
     render(<About />);
     const model = arcModel(roles);
-    const arc = screen.getByRole('img', { name: /2011/ });
+    const arc = screen.getByRole('group', { name: /2011/ });
     const labels = [...arc.querySelectorAll('[data-arc-era]')].map((e) => e.textContent);
     const expected = model.lanes.flatMap((lane) =>
       lane.eras.map((era) =>
@@ -154,16 +169,19 @@ describe('About (The Arc)', () => {
     expect(labels).toEqual(expected);
   });
 
-  it('draws nothing but the lanes: no project dots, no turning-point markers', () => {
+  it('draws nothing but the lanes and their buttons: no project dots, no turning-point markers', () => {
     render(<About />);
-    const arc = screen.getByRole('img', { name: /2011/ });
-    // Every positioned mark is a role's bar or an industry's label.
+    const arc = screen.getByRole('group', { name: /2011/ });
+    // Every positioned mark is a role's bar, an industry's label or the button over it.
     const marks = [...arc.querySelectorAll('[data-arc-track] [style]')];
     expect(marks.length).toBeGreaterThan(0);
     for (const m of marks) {
-      expect(m.hasAttribute('data-arc-role') || m.hasAttribute('data-arc-era')).toBe(true);
+      expect(
+        ['data-arc-role', 'data-arc-era', 'data-arc-open'].some((a) => m.hasAttribute(a)),
+      ).toBe(true);
     }
-    expect(arc.querySelectorAll('a, button, svg')).toHaveLength(0);
+    expect(arc.querySelectorAll('a, svg, [data-arc-panel]')).toHaveLength(0);
+    for (const b of arc.querySelectorAll('button')) expect(b).toHaveAttribute('data-arc-open');
   });
 });
 

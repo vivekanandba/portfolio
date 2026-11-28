@@ -1,9 +1,8 @@
 import { Arc } from './Arc';
+import { ArcControl } from './ArcControl';
 import { Section } from './Section';
-import { profile } from '@/content';
-import { domainColor } from '@/lib/domain';
 
-/** "The Arc" — the rare multidisciplinary throughline, told in ordered beats. */
+/** "The Arc" — the throughline drawn, each industry opening its own beats and evidence. */
 export function About() {
   return (
     <Section id="about" eyebrow="The Arc" title="From aerospace precision to AI-native products">
@@ -12,24 +11,11 @@ export function About() {
         entrepreneurship, FDA-cleared medical robotics, and now zero-to-one AI as an internal
         technical co-founder — each chapter compounding into how the next was built.
       </p>
-      {/* The fifteen years drawn, above the beats that explain them (SPEC-0006 R8). */}
+      {/* The fifteen years drawn, and each industry opens what I did there:
+          the beats, roles, turning points, projects and photographs (SPEC-0006
+          R8, R15). */}
       <Arc />
-      <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
-        {profile.arc.map((beat, i) => (
-          <li key={beat.phase} className="relative">
-            <div className="mb-3 flex items-center gap-3">
-              <span className={`tabular text-sm font-semibold ${domainColor(beat.domain).text}`}>
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="text-muted text-xs font-medium tracking-[0.18em] uppercase">
-                {beat.phase}
-              </span>
-            </div>
-            <h3 className="text-ink mb-2 text-lg font-semibold">{beat.title}</h3>
-            <p className="text-muted text-sm leading-relaxed">{beat.body}</p>
-          </li>
-        ))}
-      </ol>
+      <ArcControl within="about" />
     </Section>
   );
 }
