@@ -227,6 +227,19 @@
       grid-template-rows: 0fr;
     }
   }
+  /* The arc's panels (SPEC-0006 R15): with JavaScript one shows at a time;
+     without it every one does, stacked. The one that opens fades in. */
+  .js [data-arc-panel]:not([data-open]) {
+    display: none;
+  }
+  @keyframes arc-panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .js .arc-panel[data-open] {
+    animation: arc-panel-in 0.2s ease-out;
+  }
 
   /* Print never scrolls, so reveals would leave sections blank on paper. */
 
@@ -312,6 +325,10 @@
       clip-path: none;
       transition: none;
     }
+    /* Paper has no buttons: every panel prints, stacked (SPEC-0006 R15). */
+    .js [data-arc-panel]:not([data-open]) {
+      display: block;
+    }
     /* The arc's bars are backgrounds, which browsers leave off paper by
        default; without this the lanes print as empty tracks (SPEC-0006 R10). */
     .arc-draw {
@@ -392,7 +409,8 @@
     }
     .icon-in,
     .palette-backdrop,
-    .palette-panel {
+    .palette-panel,
+    .arc-panel {
       animation: none;
     }
     .disclosure {

@@ -32,7 +32,14 @@ describe('movement is guarded', () => {
 
   it('every custom animation class the stylesheet defines is switched off under reduced motion', () => {
     const reduced = css.slice(css.indexOf('prefers-reduced-motion'));
-    for (const cls of ['icon-in', 'palette-backdrop', 'palette-panel', 'disclosure', 'arc-draw']) {
+    for (const cls of [
+      'icon-in',
+      'palette-backdrop',
+      'palette-panel',
+      'disclosure',
+      'arc-draw',
+      'arc-panel',
+    ]) {
       expect(css.includes(`.${cls}`), `${cls} is defined`).toBe(true);
       expect(reduced.includes(`.${cls}`), `${cls} is stilled under reduced motion`).toBe(true);
     }

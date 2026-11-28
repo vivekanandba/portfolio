@@ -39,3 +39,88 @@ for (const width of WIDTHS) {
     ).toBe(true);
   });
 }
+
+/**
+ * The arc as the control (SPEC-0006 R15), where jsdom cannot go: what is
+ * actually visible, where focus lands, what a hash scrolls to, and what paper
+ * and a page without JavaScript show.
+ */
+test.describe('the arc’s panels', () => {
+  test.beforeEach(({}, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one browser is enough');
+  });
+  const hydrated = (page: import('@playwright/test').Page) =>
+    page.locator('next-route-announcer').waitFor({ state: 'attached' });
+  const visiblePanels = (page: import('@playwright/test').Page) =>
+    page
+      .locator('[data-arc-panel]')
+      .evaluateAll((els) =>
+        els.filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.id),
+      );
+
+  test('opens one panel at a time, the first in time on load', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('');
+    await hydrated(page);
+    expect(await visiblePanels(page)).toEqual(['arc-aerospace']);
+    const rail = page.getByRole('button', { name: /^Rail, / });
+    await rail.click();
+    expect(await visiblePanels(page)).toEqual(['arc-rail']);
+    await expect(rail).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#arc-rail')).toContainText(/No photograph of my own work/);
+  });
+
+  test('moves between eras with the arrow keys and opens one with Enter', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('');
+    await hydrated(page);
+    await page.getByRole('button', { name: /^Aerospace, / }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('button', { name: /^Gadjoy Repair Services, / })).toBeFocused();
+    await page.keyboard.press('Enter');
+    expect(await visiblePanels(page)).toEqual(['arc-entrepreneurial']);
+  });
+
+  test('opens the panel a link names, and brings it into view', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('#arc-healthcare-robotics');
+    await hydrated(page);
+    expect(await visiblePanels(page)).toEqual(['arc-healthcare-robotics']);
+    await expect(page.locator('#arc-healthcare-robotics')).toBeInViewport();
+  });
+
+  test('gives every era a target a thumb can hit, at the narrowest phone', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('');
+    await hydrated(page);
+    const small = await page.locator('[data-arc-open]').evaluateAll((els) =>
+      els
+        .map((el) => [el.getAttribute('aria-label'), el.getBoundingClientRect()] as const)
+        .filter(([, r]) => r.width < 24 || r.height < 24)
+        .map(([name, r]) => `${name}: ${Math.round(r.width)}×${Math.round(r.height)}`),
+    );
+    expect(small).toEqual([]);
+  });
+
+  test('shows every panel and no button with JavaScript off', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('');
+    expect(await visiblePanels(page)).toEqual([
+      'arc-aerospace',
+      'arc-entrepreneurial',
+      'arc-rail',
+      'arc-healthcare-robotics',
+      'arc-ai-native',
+    ]);
+    await expect(page.locator('[data-arc-open]').first()).toBeHidden();
+    await context.close();
+  });
+
+  test('prints every panel', async ({ page }) => {
+    await page.goto('');
+    await hydrated(page);
+    await page.emulateMedia({ media: 'print' });
+    expect(await visiblePanels(page)).toHaveLength(5);
+  });
+});
