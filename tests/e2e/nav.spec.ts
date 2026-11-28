@@ -61,7 +61,8 @@ test('the landing bar swaps its link row for the menu button where the row stops
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one viewport sweep is enough');
   await page.goto('');
-  const row = page.locator('header nav ul');
+  // The bar's own row; the section rail below lg is a list of its own (R8).
+  const row = page.getByRole('navigation', { name: 'Primary' }).locator('ul');
   const menu = page.getByRole('button', { name: /open menu/i });
 
   await page.setViewportSize({ width: 1024, height: 800 });
@@ -71,4 +72,65 @@ test('the landing bar swaps its link row for the menu button where the row stops
   await page.setViewportSize({ width: 1023, height: 800 });
   await expect(row).toBeHidden();
   await expect(menu).toBeVisible();
+});
+
+/**
+ * The section rail for the thumb (SPEC-0005 R8): under the bar on a phone,
+ * sticky with it, gone from the large breakpoint; a tap lands its section
+ * clear of both; the section in view stays marked and in sight in the rail.
+ */
+test.describe('the section rail', () => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'widths are set here');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+  const rail = (page: import('@playwright/test').Page) =>
+    page.getByRole('navigation', { name: 'Sections' });
+  const hydrated = (page: import('@playwright/test').Page) =>
+    page.locator('next-route-announcer').waitFor({ state: 'attached' });
+
+  test('sits under the bar on a phone and stays there, and is gone at lg', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 800 });
+    await page.goto('');
+    await expect(rail(page)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 4000));
+    const box = (await rail(page).boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(130);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(rail(page)).toBeHidden();
+  });
+
+  test('lands a tapped section clear of the bar and the rail', async ({ page }) => {
+    await page.setViewportSize({ width: 412, height: 800 });
+    await page.goto('');
+    await hydrated(page);
+    await rail(page).getByRole('link', { name: 'Journey' }).click();
+    await expect(page).toHaveURL(/#journey$/);
+    const header = (await page.locator('header').first().boundingBox())!;
+    const top = await page
+      .locator('#journey')
+      .evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    expect(top).toBeGreaterThanOrEqual(Math.floor(header.y + header.height) - 1);
+    expect(top).toBeLessThanOrEqual(Math.ceil(header.y + header.height) + 40);
+  });
+
+  test('keeps the section in view marked, and in sight inside the rail', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('');
+    await hydrated(page);
+    await page.locator('#writing').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    const writing = rail(page).getByRole('link', { name: 'Writing' });
+    await expect(writing).toHaveAttribute('aria-current', 'location');
+    const before = await page.evaluate(() => window.scrollY);
+    await expect
+      .poll(async () => {
+        const r = (await rail(page).boundingBox())!;
+        const l = (await writing.boundingBox())!;
+        return l.x >= r.x - 1 && l.x + l.width <= r.x + r.width + 1;
+      })
+      .toBe(true);
+    // Bringing the link into sight moved the rail, not the page.
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
 });

@@ -102,7 +102,14 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem; /* offset for the sticky nav on anchor jumps */
+    /* Offset for the sticky header on anchor jumps: the bar and, below lg, the
+       section rail under it (SPEC-0005 R8). */
+    scroll-padding-top: 7.5rem;
+  }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 5rem;
+    }
   }
 
   body {
