@@ -32,6 +32,12 @@ Reordering it changes what the page claims, which is why the order is asserted r
   button need about 890px beside the owner's full name, so the row shows from the large breakpoint
   and the menu button serves everything narrower. The bar never overflows its viewport and never
   wraps the name, at any width.
+- **R8.** Below the large breakpoint a rail of the same eight links runs under the bar and sticks
+  with it: one row that scrolls sideways under the thumb, so every section is one tap away without
+  opening the menu. It marks the section in view with the same spy as R5, and keeps that link in
+  sight inside the rail without moving the page. Anchor jumps clear the taller bar: below the large
+  breakpoint the page's scroll padding grows by the rail's height. The menu stays, for search. The
+  rail belongs to the header and leaves the page with it on paper.
 
 ## Verification
 
@@ -39,7 +45,7 @@ Reordering it changes what the page claims, which is why the order is asserted r
 npx vitest run tests/unit/landing-composition.test.tsx tests/unit/nav.test.tsx
 npx vitest run tests/a11y/pages.test.tsx
 npm run test:visual    # the nav, hero and Turning Points baselines
-npx playwright test tests/e2e/nav.spec.ts --project=desktop   # R7, the bar at eight widths
+npx playwright test tests/e2e/nav.spec.ts --project=desktop   # R7, the bar at eight widths; R8, the rail on a phone
 ```
 
 R6 is the rule with an incident behind it. The accessibility suite used to hand-copy the section list
@@ -55,6 +61,7 @@ drifted: `Contact` was being tested inside `main` while the page shipped it outs
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Covered by                                         |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 2026-11-28 | R8 added (plan four, move 4): a section rail for the thumb. On a 412px phone the page is about 18,000px tall, and the only way to a section was the menu: two taps and a list that covers the page. The rail reuses the bar's links and spy. The pixel baselines are taken at 1280, where the rail is hidden, so none changes; the phone is measured by end-to-end tests instead. Tests were written first and were red.                                                          | `tests/unit/nav.test.tsx`, `tests/e2e/nav.spec.ts` |
 | 2026-10-02 | R5 extended: the bottom-of-page Contact mark is cleared on leaving the bottom. Found when the nav pixel baseline began capturing Contact highlighted at the top of the page after a scroll to the bottom and back (#83).                                                                                                                                                                                                                                                          | `tests/unit/nav.test.tsx`                          |
 | 2026-09-26 | R7 added. Measured while checking where the owner's full name fits: from 640 to about 1000px the link row appeared at the small breakpoint, wrapped the name onto two lines and pushed the Resume button past the edge of the viewport. Nothing measured there — the pixel baseline is 1280 wide and the mobile project is 412. The row now shows from the large breakpoint, and an end-to-end sweep asserts the bar fits at eight widths on the landing page and a project page. | `tests/e2e/nav.spec.ts`, `tests/unit/nav.test.tsx` |
 | 2026-09-20 | Written with R1–R6 after the drift between the page and its accessibility mirror was found and removed.                                                                                                                                                                                                                                                                                                                                                                           | `tests/unit/landing-composition.test.tsx`          |
