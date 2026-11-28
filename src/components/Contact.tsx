@@ -1,7 +1,10 @@
 import { asset } from '@/lib/asset';
 import { profile } from '@/content';
+import { readPulse, type Pulse } from '@/lib/pulse';
 
-export function Contact() {
+const REPO = 'https://github.com/vivekanandba/portfolio';
+
+export function Contact({ pulse = readPulse() }: { pulse?: Pulse }) {
   // Evaluated at build time — the site rebuilds on every deploy.
   const year = new Date().getFullYear();
   const built = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -52,6 +55,26 @@ export function Contact() {
         <p className="text-muted mt-6 text-xs">
           © {year} {profile.name} · {profile.location} · Last updated{' '}
           <span data-testid="built">{built}</span>
+          {/* How the site is kept, read from the repository at build time
+              (SPEC-0010 R12). Pinned in the pixel baseline, like the date. */}
+          <span data-testid="pulse">
+            {pulse.pr !== null && (
+              <>
+                {' · last change '}
+                <a
+                  href={`${REPO}/pull/${pulse.pr}`}
+                  aria-label={`pull request #${pulse.pr}`}
+                  className="hover:text-ink underline"
+                >
+                  #{pulse.pr}
+                </a>
+              </>
+            )}
+            {' · '}
+            <a href={`${REPO}/tree/main/specs`} className="hover:text-ink underline">
+              {`${pulse.specs} specs, ${pulse.rules} rules in force`}
+            </a>
+          </span>
         </p>
       </div>
     </footer>
