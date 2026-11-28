@@ -1,6 +1,9 @@
-# SPEC — Vivekanand Balakrishnan Portfolio (v1.13)
+# SPEC — Vivekanand Balakrishnan Portfolio (v1.14)
 
 > Spec-driven contract. Code follows this; if reality diverges, update this file first.
+>
+> **v1.14 gives every hero number a receipt** (plan four; SPEC-0006 R16): what it counts, where, and its
+> source, resolved from records the site already holds; where no public record is held, the receipt says so.
 >
 > **v1.13 makes the arc the control** (plan four; SPEC-0006 R4, R15): each industry on the arc opens a panel
 > of its beat, roles, turning points, projects and photographs, all derived; the five beat columns become the

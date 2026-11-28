@@ -48,6 +48,18 @@ export type Domain = z.infer<typeof domainSchema>;
 export const disciplineSchema = z.enum(['Mechanical', 'Electronics', 'Programming']);
 export type Discipline = z.infer<typeof disciplineSchema>;
 
+/**
+ * A receipt is a reference into records the site already holds (SPEC-0006
+ * R16), never text written for it: a project's own metrics, a document it
+ * cites, or a patent by its reference. src/lib/receipts.ts resolves it.
+ */
+export const receiptRefSchema = z.union([
+  z.object({ caseStudy: z.string().min(1), metrics: z.array(z.string().min(1)).min(1) }),
+  z.object({ caseStudy: z.string().min(1), doc: z.string().min(1) }),
+  z.object({ patent: z.string().min(1) }),
+]);
+export type ReceiptRef = z.infer<typeof receiptRefSchema>;
+
 export const profileSchema = z.object({
   name: z.string().min(1),
   // A home screen has room for about twelve characters before it truncates, so
@@ -70,6 +82,12 @@ export const profileSchema = z.object({
     org: z.string().min(1), // "Sanas.ai"
   }),
   heroStat: metricSchema, // the hard production number in the hero stats strip
+  // The hero's four headline numbers, one per era, each with its receipt (R16).
+  heroProofs: z
+    .array(
+      z.object({ value: z.string().min(1), label: z.string().min(1), receipt: receiptRefSchema }),
+    )
+    .length(4),
   // "The Arc" narrative — the multidisciplinary differentiator, in ordered beats.
   arc: z
     .array(
