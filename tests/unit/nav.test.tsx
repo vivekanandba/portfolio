@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import { Nav } from '@/components/Nav';
 import { CaseStudyNav } from '@/components/CaseStudyNav';
 import { profile } from '@/content';
@@ -10,7 +10,10 @@ describe('Nav mobile menu', () => {
     render(<Nav />);
     const button = screen.getByRole('button', { name: /open menu/i });
     expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('list', { name: '' })).toBeTruthy(); // desktop list always in DOM
+    // The desktop row is always in the DOM, beside the menu (the rail has its own list).
+    expect(
+      within(screen.getByRole('navigation', { name: 'Primary' })).getByRole('list'),
+    ).toBeTruthy();
 
     fireEvent.click(button);
     expect(screen.getByRole('button', { name: /close menu/i })).toHaveAttribute(
@@ -40,6 +43,32 @@ describe('Nav mobile menu', () => {
  * in a browser, and both were uncovered: the toggle's click handler, its
  * localStorage failure path, and the whole IntersectionObserver effect.
  */
+describe('Nav section rail (SPEC-0005 R8)', () => {
+  it('carries the bar’s eight links, in order, inside the sticky header, below lg only', () => {
+    render(<Nav />);
+    const rail = screen.getByRole('navigation', { name: 'Sections' });
+    expect(rail.closest('header')).not.toBeNull();
+    expect(rail.className).toMatch(/\blg:hidden\b/);
+    const links = within(rail).getAllByRole('link');
+    expect(links.map((a) => a.textContent)).toEqual([
+      'Why',
+      'Work',
+      'Agents',
+      'Skills',
+      'Praise',
+      'Journey',
+      'Writing',
+      'Contact',
+    ]);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(
+      within(screen.getByRole('navigation', { name: 'Primary' }))
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href'))
+        .filter((h) => h?.startsWith('#') && h !== '#top'),
+    );
+  });
+});
+
 describe('Nav theme toggle', () => {
   afterEach(() => {
     delete document.documentElement.dataset.theme;
@@ -162,6 +191,20 @@ describe('Nav scroll spy', () => {
       expect(work).toHaveAttribute('aria-current', 'location');
     });
     expect(screen.getAllByRole('link', { name: 'Skills' })[0]).not.toHaveAttribute('aria-current');
+  });
+
+  it('marks the same section in the rail below the bar (SPEC-0005 R8)', async () => {
+    withSections();
+    render(<Nav />);
+    act(() => callbacks[0]([{ isIntersecting: true, target: { id: 'skills' } }]));
+    const rail = screen.getByRole('navigation', { name: 'Sections' });
+    await waitFor(() =>
+      expect(within(rail).getByRole('link', { name: 'Skills' })).toHaveAttribute(
+        'aria-current',
+        'location',
+      ),
+    );
+    expect(within(rail).getByRole('link', { name: 'Work' })).not.toHaveAttribute('aria-current');
   });
 
   it('ignores sections leaving the band', async () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { asset } from '@/lib/asset';
 import { profile } from '@/content';
 import { openPalette } from '@/lib/palette';
@@ -89,6 +89,18 @@ function ThemeToggle() {
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
+  const rail = useRef<HTMLUListElement>(null);
+
+  // Keep the marked section in sight inside the rail (SPEC-0005 R8): the rail
+  // scrolls, the page does not, so this never calls scrollIntoView.
+  useEffect(() => {
+    const row = rail.current;
+    const link = active ? row?.querySelector<HTMLElement>(`a[href="${active}"]`) : null;
+    if (!row || !link) return;
+    // Measured against the rail itself: the link's offsetParent is the header.
+    const delta = link.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollTo?.({ left: row.scrollLeft + delta - (row.clientWidth - link.offsetWidth) / 2 });
+  }, [active]);
 
   // Highlight the nav link for the section currently in view.
   useEffect(() => {
@@ -256,6 +268,31 @@ export function Nav() {
           </li>
         </ul>
       )}
+      {/* The section rail for the thumb (SPEC-0005 R8): the same eight links,
+          one row that scrolls sideways under the bar, below lg only — where
+          the link row above is folded into the menu. */}
+      <nav aria-label="Sections" className="border-hairline border-t lg:hidden">
+        <ul
+          ref={rail}
+          className="flex [scrollbar-width:none] gap-1 overflow-x-auto overscroll-x-contain px-4 py-1.5 [&::-webkit-scrollbar]:hidden"
+        >
+          {LINKS.map((l) => (
+            <li key={l.href} className="shrink-0">
+              <a
+                href={l.href}
+                aria-current={active === l.href ? 'location' : undefined}
+                className={`block rounded-full px-3 py-1.5 text-sm whitespace-nowrap no-underline transition-colors ${
+                  active === l.href
+                    ? 'bg-accent/10 text-accent font-medium'
+                    : 'text-muted hover:text-ink'
+                }`}
+              >
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

@@ -105,7 +105,9 @@ test.describe('dark mode', () => {
 test('nav marks Contact active at the bottom of the page', async ({ page }) => {
   await page.goto('');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(page.locator('nav a[aria-current="location"]')).toHaveText('Contact');
+  // The mark a reader can see: the bar's row from lg, the section rail below it
+  // (SPEC-0005 R8). Both carry it; only one is shown at a width.
+  await expect(page.locator('nav a[aria-current="location"]:visible')).toHaveText('Contact');
 });
 
 test('hero leads with the domain arc, title, story proofs, and constellation', async ({ page }) => {
