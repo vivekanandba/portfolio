@@ -22,7 +22,11 @@ export function pulseOf(subject: string | null, specs: readonly string[]): Pulse
   };
 }
 
-/** This checkout's pulse. Where git cannot answer, the subject is unknown and no pull request is named. */
+/**
+ * This checkout's pulse. Where git cannot answer, the subject is unknown and no
+ * pull request is named. The spec files are part of the repository, so a
+ * missing specs/ folder is a broken checkout and fails the build on purpose.
+ */
 export function readPulse(root = process.cwd()): Pulse {
   let subject: string | null = null;
   try {

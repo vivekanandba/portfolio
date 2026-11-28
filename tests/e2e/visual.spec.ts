@@ -96,10 +96,14 @@ for (const scheme of ['light', 'dark'] as const) {
         }
         // The pulse names the last pull request and counts the rules (SPEC-0010
         // R12): it changes with every merge, so it is pinned the same way.
+        // Pinned as markup, so the baseline shows the links that ship; and the
+        // footer must have it, or the pin would pass having pinned nothing.
         const pulse = page.getByTestId('pulse');
+        if (surface.name === 'footer') await expect(pulse).toHaveCount(1);
         if ((await pulse.count()) > 0) {
           await pulse.evaluate((el) => {
-            el.textContent = ' · last change #100 · 10 specs, 100 rules in force';
+            const cls = el.querySelector('a')?.className ?? '';
+            el.innerHTML = ` · last change <a class="${cls}">#100</a> · <a class="${cls}">10 specs, 100 rules in force</a>`;
           });
         }
         await expect(page.locator(surface.selector).first()).toHaveScreenshot(

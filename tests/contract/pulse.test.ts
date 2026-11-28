@@ -6,9 +6,12 @@ import { readPulse } from '@/lib/pulse';
 describe('the pulse, from this repository', () => {
   it('counts every feature spec and every numbered rule in them', () => {
     const files = readdirSync('specs').filter((f) => /^\d{4}-.*\.md$/.test(f));
+    // Counted independently of the code: any "**R<n>.**" anywhere on a line,
+    // so a rule written another way (indented, mid-line) is a mismatch here
+    // rather than a rule the footer quietly leaves out.
     const rules = files
-      .map((f) => readFileSync(`specs/${f}`, 'utf8').match(/^- \*\*R\d+\.\*\*/gm)?.length ?? 0)
-      .reduce((a, b) => a + b, 0);
+      .flatMap((f) => readFileSync(`specs/${f}`, 'utf8').split('\n'))
+      .filter((line) => /\*\*R\d+\.\*\*/.test(line)).length;
     const p = readPulse();
     expect(p.specs).toBe(files.length);
     expect(p.rules).toBe(rules);

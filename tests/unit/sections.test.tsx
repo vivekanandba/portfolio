@@ -409,7 +409,8 @@ describe('Contact', () => {
 describe('Contact pulse (SPEC-0010 R12)', () => {
   it('links the last change to its pull request, and the specs and rules to the specs', () => {
     render(<Contact pulse={{ pr: 122, specs: 12, rules: 165 }} />);
-    expect(screen.getByRole('link', { name: '#122' })).toHaveAttribute(
+    // Named in full for a links list, still containing what it shows (WCAG 2.5.3).
+    expect(screen.getByRole('link', { name: 'pull request #122' })).toHaveAttribute(
       'href',
       'https://github.com/vivekanandba/portfolio/pull/122',
     );

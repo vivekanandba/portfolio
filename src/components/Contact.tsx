@@ -61,7 +61,11 @@ export function Contact({ pulse = readPulse() }: { pulse?: Pulse }) {
             {pulse.pr !== null && (
               <>
                 {' · last change '}
-                <a href={`${REPO}/pull/${pulse.pr}`} className="hover:text-ink underline">
+                <a
+                  href={`${REPO}/pull/${pulse.pr}`}
+                  aria-label={`pull request #${pulse.pr}`}
+                  className="hover:text-ink underline"
+                >
                   #{pulse.pr}
                 </a>
               </>
