@@ -61,12 +61,12 @@ test.describe('the arc', () => {
     // Below the fold: clipped to nothing, waiting (SPEC-0006 R10). The
     // endpoints are asserted, never a frame in between — a timing assertion
     // under machine load is a benchmark, not a gate (CON-VER-008).
-    const strip = page.locator('#about svg.arc-draw');
+    const strip = page.locator('#about .arc-draw');
     await expect(strip).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
     await expect(strip).toHaveCSS('transition-property', 'clip-path');
 
     await page.evaluate(() => document.getElementById('about')!.scrollIntoView());
-    // Settled: open, with room on the right for the now cap, which sits half outside the box.
+    // Settled: open, nothing at the right edge shaved by the clip.
     await expect(strip).toHaveCSS('clip-path', 'inset(0px -2px 0px 0px)', { timeout: 5000 });
   });
 });

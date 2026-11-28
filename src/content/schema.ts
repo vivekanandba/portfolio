@@ -26,8 +26,9 @@ export const metricSchema = z.object({
 export type Metric = z.infer<typeof metricSchema>;
 
 /**
- * The three-domain career arc plus non-technical chapters. Colors derive from
- * this (see src/lib/domain.ts) — never from company names or track labels.
+ * The industry a role or project belongs to. Colours derive from this (see
+ * src/lib/domain.ts, ADR-0019): the industry picks the shade, and its
+ * discipline — below — picks the colour. Never from company names.
  */
 export const domainSchema = z.enum([
   'aerospace',
@@ -38,6 +39,14 @@ export const domainSchema = z.enum([
   'community',
 ]);
 export type Domain = z.infer<typeof domainSchema>;
+
+/**
+ * The three disciplines the career is drawn as, one lane each (SPEC-0006 R8).
+ * A role states its own as `track`; a contract test holds it to the discipline
+ * of the role's domain, so a lane and its colour cannot disagree.
+ */
+export const disciplineSchema = z.enum(['Mechanical', 'Electronics', 'Programming']);
+export type Discipline = z.infer<typeof disciplineSchema>;
 
 export const profileSchema = z.object({
   name: z.string().min(1),
@@ -114,7 +123,7 @@ export const roleSchema = z.object({
   period: z
     .string()
     .regex(PERIOD_PATTERN, 'period must read "Mon YYYY – Mon YYYY" or "Mon YYYY – Present"'),
-  track: z.enum(['Programming', 'Entrepreneurial', 'Mechanical']),
+  track: disciplineSchema,
   location: z.string().optional(),
   highlights: z.array(z.string().min(1)).default([]),
   domain: domainSchema.optional(),

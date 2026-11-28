@@ -2,7 +2,9 @@ import type { Config } from 'tailwindcss';
 
 /**
  * Modern Minimal design tokens.
- * Off-white base, ink text, one restrained accent. Strong typographic hierarchy.
+ * Off-white base, ink text, a restrained accent. Strong typographic hierarchy.
+ * Three discipline colours and their industry shades mark the career
+ * (ADR-0019); nothing else is coloured.
  */
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
@@ -22,9 +24,17 @@ const config: Config = {
           soft: 'rgb(var(--c-accent-soft) / <alpha-value>)', // accent tint for surfaces
           contrast: 'rgb(var(--c-accent-contrast) / <alpha-value>)', // text on accent buttons
         },
-        domain: {
-          aero: 'rgb(var(--c-domain-aero) / <alpha-value>)', // aerospace era markers
-          health: 'rgb(var(--c-domain-health) / <alpha-value>)', // healthcare-robotics era markers
+        // Colour means discipline, shade means industry (SPEC-0006 R14). The
+        // two text colours join `accent`, which is programming's; the era
+        // shades are fills beside a label, never text.
+        mech: 'rgb(var(--c-mech) / <alpha-value>)', // mechanical — text
+        elec: 'rgb(var(--c-elec) / <alpha-value>)', // electronics — text
+        era: {
+          aero: 'rgb(var(--c-era-aero) / <alpha-value>)', // mechanical · aerospace
+          rail: 'rgb(var(--c-era-rail) / <alpha-value>)', // mechanical · rail
+          elec: 'rgb(var(--c-era-elec) / <alpha-value>)', // electronics · the venture
+          health: 'rgb(var(--c-era-health) / <alpha-value>)', // programming · healthcare robotics
+          ai: 'rgb(var(--c-era-ai) / <alpha-value>)', // programming · AI-native
         },
       },
       fontFamily: {

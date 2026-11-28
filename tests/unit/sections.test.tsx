@@ -25,7 +25,7 @@ import {
   roles,
 } from '@/content';
 import { arcModel, arcSentence, yearOf } from '@/lib/arc';
-import { domainLabel } from '@/lib/domain';
+import { domainLabel, domainShortLabel } from '@/lib/domain';
 import { PALETTE_EVENT } from '@/lib/palette';
 import { Writing } from '@/components/Writing';
 
@@ -103,42 +103,67 @@ describe('About (The Arc)', () => {
   it('renders every arc beat title', () => {
     render(<About />);
     for (const beat of profile.arc) {
-      expect(screen.getByText(beat.title)).toBeInTheDocument();
+      // As a heading: the arc above names the venture too.
+      expect(screen.getByRole('heading', { name: beat.title })).toBeInTheDocument();
     }
   });
 
   it('draws the fifteen years as an image whose description is computed from the roles', () => {
     render(<About />);
     const model = arcModel(roles);
-    const strip = screen.getByRole('img', { name: /2011/ });
-    expect(strip).toHaveAccessibleName(expect.stringContaining(arcSentence(model, domainLabel)));
-    // React drops a <title> whose child is more than one node; the name must be one string.
-    expect(strip.querySelector('title')?.textContent).toBe(
+    const arc = screen.getByRole('img', { name: /2011/ });
+    expect(arc).toHaveAccessibleName(expect.stringContaining(arcSentence(model, domainLabel)));
+    expect(arc.querySelector('#arc-title')?.textContent).toBe(
       `The career, ${yearOf(model.axis.start)} to now`,
     );
-    // One bar per role: the primary lane plus the venture alongside (SPEC-0006 R8).
-    expect(strip.querySelectorAll('[data-arc-role]')).toHaveLength(roles.length);
-    expect(strip.querySelectorAll('[data-arc-lane="aside"]')).toHaveLength(model.asides.length);
+    // One bar per role, one lane per discipline (SPEC-0006 R8).
+    expect(arc.querySelectorAll('[data-arc-role]')).toHaveLength(roles.length);
+    expect([...arc.querySelectorAll('[data-arc-lane]')].map((l) => l.dataset.arcLane)).toEqual(
+      model.lanes.map((l) => l.track),
+    );
+    expect(arc.querySelectorAll('[data-arc-alongside]')).toHaveLength(
+      model.lanes.filter((l) => l.alongside).length,
+    );
   });
 
-  it('labels each era once, in order, with the year it began — the visible alternative to the image', () => {
+  it('is three disciplines in the order each began, the middle one alongside', () => {
+    render(<About />);
+    const lanes = [
+      ...screen.getByRole('img', { name: /2011/ }).querySelectorAll('[data-arc-lane]'),
+    ];
+    expect(lanes.map((l) => (l as HTMLElement).dataset.arcLane)).toEqual([
+      'Mechanical',
+      'Electronics',
+      'Programming',
+    ]);
+    expect(lanes.map((l) => l.hasAttribute('data-arc-alongside'))).toEqual([false, true, false]);
+  });
+
+  it('names every industry where it begins, and a venture by its company — the visible alternative', () => {
     render(<About />);
     const model = arcModel(roles);
-    const eras = within(screen.getByRole('list', { name: /eras/i })).getAllByRole('listitem');
-    expect(eras.map((li) => li.textContent?.trim())).toEqual(
-      model.eras.map((e) => `${domainLabel(e.domain)} ${e.startYear}`),
+    const arc = screen.getByRole('img', { name: /2011/ });
+    const labels = [...arc.querySelectorAll('[data-arc-era]')].map((e) => e.textContent);
+    const expected = model.lanes.flatMap((lane) =>
+      lane.eras.map((era) =>
+        lane.alongside
+          ? era.companies.join(' · ')
+          : `${domainShortLabel(era.domain)}${domainLabel(era.domain)}`,
+      ),
     );
-    for (const a of model.asides) {
-      // The image's description also says "alongside"; the visible line has the dot.
-      expect(screen.getByText(new RegExp(`${a.company} · alongside`))).toBeInTheDocument();
-    }
+    expect(labels).toEqual(expected);
   });
 
-  it('draws nothing but the strip: no project dots, no turning-point markers', () => {
+  it('draws nothing but the lanes: no project dots, no turning-point markers', () => {
     render(<About />);
-    const strip = screen.getByRole('img', { name: /2011/ });
-    expect(strip.querySelectorAll('circle')).toHaveLength(0);
-    expect(strip.querySelectorAll('text')).toHaveLength(0);
+    const arc = screen.getByRole('img', { name: /2011/ });
+    // Every positioned mark is a role's bar or an industry's label.
+    const marks = [...arc.querySelectorAll('[data-arc-track] [style]')];
+    expect(marks.length).toBeGreaterThan(0);
+    for (const m of marks) {
+      expect(m.hasAttribute('data-arc-role') || m.hasAttribute('data-arc-era')).toBe(true);
+    }
+    expect(arc.querySelectorAll('a, button, svg')).toHaveLength(0);
   });
 });
 
