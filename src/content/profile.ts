@@ -23,6 +23,30 @@ export const profile: Profile = {
   heroDomains: ['Aerospace', 'Healthcare Robotics', 'AI-Native'],
   currentRole: { title: 'Staff Engineer · Internal Technical Co-founder', org: 'Sanas.ai' },
   heroStat: { value: '430k/day', label: 'requests in production' },
+  // One story-proof per era (resume-verbatim claims). Each receipt points at a
+  // record the site already holds (SPEC-0006 R16); the first value is heroStat's.
+  heroProofs: [
+    {
+      value: '430k/day',
+      label: 'in production at sub-100ms',
+      receipt: { caseStudy: 'playground', metrics: ['430k/day', '<100ms'] },
+    },
+    {
+      value: 'FDA-cleared',
+      label: 'robotic platform, cloud stack',
+      receipt: { caseStudy: 'gcp-telemetry', doc: 'FDA 510(k) clearance K213279 — NovaGuide 2' },
+    },
+    {
+      value: 'US patent',
+      label: 'vascular-flow imaging',
+      receipt: { patent: 'US12343195B2' },
+    },
+    {
+      value: '15,000+ repairs',
+      label: '4.7★ · my own business',
+      receipt: { caseStudy: 'gadjoy', metrics: ['15,000+', '4.7★'] },
+    },
+  ],
   arc: [
     {
       phase: 'Aerospace · Defence · Rail',
