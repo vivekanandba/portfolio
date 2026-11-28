@@ -540,7 +540,7 @@ export const roles: Role[] = [
     company: 'Gadjoy Repair Services',
     title: 'Founder',
     period: 'Nov 2016 – Present',
-    track: 'Entrepreneurial',
+    track: 'Electronics',
     domain: 'entrepreneurial',
     aside: 'Side venture · family-run',
     highlights: [

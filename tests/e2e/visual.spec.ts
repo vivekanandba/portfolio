@@ -17,18 +17,23 @@ import { test, expect } from '@playwright/test';
 
 /** Reveal holds sections at opacity 0 until the observer fires. */
 async function settle(page: import('@playwright/test').Page) {
-  await page.evaluate(async () => {
+  // Two named steps, so a stall says which one stalled. On 2026-11-28 one
+  // capture in about 126 spent 30s inside this function and timed out; the
+  // phases normally take about 5ms and 2s, and 60 repeats did not reproduce it.
+  await test.step('web fonts loaded', () =>
     // Web fonts change line boxes and so the page's height; a shot taken before
     // they load caught the 404 at bare viewport height (SPEC-0003 R9).
-    await document.fonts.ready;
-    const step = Math.round(window.innerHeight * 0.7);
-    for (let y = 0; y < document.body.scrollHeight; y += step) {
-      window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 50));
-    }
-    window.scrollTo(0, 0);
-    await new Promise((r) => setTimeout(r, 100));
-  });
+    page.evaluate(() => document.fonts.ready.then(() => undefined)));
+  await test.step('page walked for lazy content', () =>
+    page.evaluate(async () => {
+      const step = Math.round(window.innerHeight * 0.7);
+      for (let y = 0; y < document.body.scrollHeight; y += step) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      window.scrollTo(0, 0);
+      await new Promise((r) => setTimeout(r, 100));
+    }));
 }
 
 const SURFACES = [

@@ -17,6 +17,7 @@ import {
 import { profile } from '@/content/profile';
 import { skills } from '@/content/skills';
 import { projects, roles } from '@/content/experience';
+import { disciplineOf } from '@/lib/domain';
 import { education, patents } from '@/content/credentials';
 import { aiPracticeSteps } from '@/content/aiPractice';
 import { caseStudies } from '@/content/caseStudies';
@@ -119,11 +120,18 @@ describe('content invariants for an impactful page', () => {
     expect(profile.heroStat.value.length).toBeGreaterThan(0);
   });
 
-  it('roles cover all three career tracks', () => {
+  it('roles cover all three disciplines', () => {
     const tracks = new Set(roles.map((r) => r.track));
     expect(tracks).toContain('Programming');
-    expect(tracks).toContain('Entrepreneurial');
+    expect(tracks).toContain('Electronics');
     expect(tracks).toContain('Mechanical');
+  });
+
+  it('every role’s track is the discipline of its domain, so lane and colour cannot disagree', () => {
+    // SPEC-0006 R9 and R14: the arc's lane comes from `track`, the colour from
+    // `domain`. A role filed under one and coloured as another is a
+    // contradiction to report, not to draw (CON-DATA-003).
+    for (const r of roles) expect(r.track, r.company).toBe(disciplineOf(r.domain));
   });
 
   it('every project, role, and arc beat declares a domain for the accent system', () => {

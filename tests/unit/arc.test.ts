@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   HANDOVER_TOLERANCE_MONTHS,
   PERIOD_PATTERN,
+  aboutYears,
   arcModel,
   arcSentence,
   formatMonth,
@@ -18,12 +19,15 @@ import {
  */
 const at = new Date('2026-10-02T00:00:00Z');
 
-const role = (company: string, period: string, domain?: string, aside?: string) => ({
-  company,
-  period,
-  domain,
-  aside,
-});
+// A lane is a track. Unless a test is about lanes, full-time work shares one
+// and a venture alongside has its own.
+const role = (
+  company: string,
+  period: string,
+  domain?: string,
+  aside?: string,
+  track: string = aside ? 'Venture' : 'Work',
+) => ({ company, period, domain, aside, track });
 
 describe('parsePeriod', () => {
   it('reads "Mon YYYY – Mon YYYY" as inclusive months', () => {
@@ -182,6 +186,113 @@ describe('arcModel', () => {
   });
 });
 
+describe('lanes', () => {
+  // The shape of the real career, with invented names: two industries in one
+  // discipline, a venture alongside in a second, two industries in a third.
+  const career = [
+    role('A1', 'Aug 2011 – Dec 2012', 'aero', undefined, 'Mechanical'),
+    role('A2', 'Jan 2013 – Jan 2018', 'aero', undefined, 'Mechanical'),
+    role('R', 'Jan 2018 – Jan 2021', 'rail', undefined, 'Mechanical'),
+    role('H', 'Nov 2020 – Nov 2024', 'health', undefined, 'Programming'),
+    role('P', 'Nov 2024 – Present', 'ai', undefined, 'Programming'),
+    role('V', 'Nov 2016 – Present', 'venture', 'Side venture', 'Electronics'),
+  ];
+
+  it('draws one lane per track, in the order each began', () => {
+    const m = arcModel(career, at);
+    expect(m.lanes.map((l) => l.track)).toEqual(['Mechanical', 'Electronics', 'Programming']);
+    expect(m.lanes.map((l) => l.alongside)).toEqual([false, true, false]);
+    expect(m.lanes.map((l) => l.segments.map((s) => s.company))).toEqual([
+      ['A1', 'A2', 'R'],
+      ['V'],
+      ['H', 'P'],
+    ]);
+  });
+
+  it('draws a lane’s bars exactly as the primary lane yields them, so the two cannot disagree', () => {
+    const m = arcModel(career, at);
+    const drawn = m.lanes.flatMap((l) => l.segments);
+    for (const s of [...m.primary, ...m.asides]) expect(drawn).toContainEqual(s);
+    expect(drawn).toHaveLength(career.length);
+    // R ran to January 2021 on paper and yields to H at November 2020 (R9).
+    expect(m.lanes[0].to).toBe(monthIndex(2020, 11));
+    expect(m.lanes[2].from).toBe(monthIndex(2020, 11));
+  });
+
+  it('groups a lane’s bars into its industries, each naming the roles inside it', () => {
+    const [mech, elec, prog] = arcModel(career, at).lanes;
+    expect(mech.eras.map((e) => [e.domain, e.startYear, e.companies])).toEqual([
+      ['aero', 2011, ['A1', 'A2']],
+      ['rail', 2018, ['R']],
+    ]);
+    expect(mech.eras[0].x).toBe(0);
+    expect(mech.eras[0].w).toBeCloseTo(mech.segments[0].w + mech.segments[1].w, 10);
+    expect(mech.eras[1].x).toBeCloseTo(mech.segments[2].x, 10);
+    expect(elec.eras.map((e) => e.companies)).toEqual([['V']]);
+    expect(prog.eras.map((e) => e.domain)).toEqual(['health', 'ai']);
+  });
+
+  it('states each lane’s span and counts only the months worked', () => {
+    const [mech, elec, prog] = arcModel(career, at).lanes;
+    expect([mech.from, mech.present]).toEqual([monthIndex(2011, 8), false]);
+    // Aug 2011 to Oct 2020 inclusive.
+    expect(mech.months).toBe(111);
+    // A Present bar is drawn to December; the count stops at the build month.
+    expect([elec.present, elec.to]).toEqual([true, monthIndex(2027, 1)]);
+    expect(elec.months).toBe(120); // Nov 2016 to Oct 2026
+    expect(prog.months).toBe(72); // Nov 2020 to Oct 2026
+  });
+
+  it('refuses a track that holds both full-time work and a venture alongside', () => {
+    const roles = [
+      role('A', 'Jan 2011 – Present', 'aero', undefined, 'Mechanical'),
+      role('V', 'Jan 2015 – Present', 'venture', 'aside', 'Mechanical'),
+    ];
+    expect(() => arcModel(roles, at)).toThrow(/Mechanical.*A.*V.*alongside/s);
+  });
+
+  it('refuses a full-time role the next one would leave with no months, in either order', () => {
+    // Two lanes, one start month: the earlier bar would yield to nothing and
+    // be drawn as "2020 → 2019 · 0 months" (found in review of #119).
+    const x = role('X', 'Jan 2020 – Feb 2020', 'aero', undefined, 'Mechanical');
+    const y = role('Y', 'Jan 2020 – Present', 'ai', undefined, 'Programming');
+    expect(() => arcModel([x, y], at)).toThrow(/X.*Y.*same month/s);
+    expect(() => arcModel([y, x], at)).toThrow();
+  });
+
+  it('refuses two ventures in one lane at once, and allows them one after the other', () => {
+    const base = role('A', 'Jan 2011 – Present', 'aero', undefined, 'Mechanical');
+    const overlapping = [
+      base,
+      role('V1', 'Jan 2012 – Dec 2014', 'venture', 'aside', 'Electronics'),
+      role('V2', 'Jun 2014 – Present', 'venture', 'aside', 'Electronics'),
+    ];
+    expect(() => arcModel(overlapping, at)).toThrow(/V1.*V2.*overlap.*7 months/s);
+    const inTurn = [
+      base,
+      role('V1', 'Jan 2012 – Dec 2014', 'venture', 'aside', 'Electronics'),
+      role('V2', 'Jan 2015 – Dec 2015', 'venture', 'aside', 'Electronics'),
+    ];
+    const lane = arcModel(inTurn, at).lanes[1];
+    expect(lane.segments.map((s) => s.company)).toEqual(['V1', 'V2']);
+    expect(lane.eras).toHaveLength(1);
+    expect([lane.present, lane.to, lane.months]).toEqual([false, monthIndex(2016, 1), 48]);
+  });
+});
+
+describe('aboutYears', () => {
+  it('says whole years plainly, part years as about, and under a year in months', () => {
+    expect(aboutYears(24)).toBe('2 years');
+    expect(aboutYears(12)).toBe('1 year');
+    expect(aboutYears(111)).toBe('about 9 years');
+    expect(aboutYears(120)).toBe('10 years');
+    expect(aboutYears(121)).toBe('about 10 years');
+    expect(aboutYears(14)).toBe('about 1 year');
+    expect(aboutYears(7)).toBe('7 months');
+    expect(aboutYears(1)).toBe('1 month');
+  });
+});
+
 describe('arcSentence', () => {
   const label = (d?: string) =>
     ({ aero: 'Aerospace', health: 'Healthcare Robotics', ai: 'AI-Native' })[d ?? ''] ?? 'Other';
@@ -197,7 +308,24 @@ describe('arcSentence', () => {
     expect(s).toMatch(
       /^15 years and 3 months, August 2011 to October 2026, in 3 roles with no gap between them: Aerospace \d+%, then Healthcare Robotics \d+% and AI-Native \d+%\./,
     );
-    expect(s).toMatch(/V ran alongside from November 2016\.$/);
+    expect(s).toMatch(/V ran alongside from November 2016\./);
+  });
+
+  it('ends by naming each discipline, how long, and which one ran alongside', () => {
+    const roles = [
+      role('A', 'Aug 2011 – Dec 2014', 'aero', undefined, 'Mechanical'),
+      role('C', 'Jan 2015 – Present', 'ai', undefined, 'Programming'),
+      role('V', 'Nov 2016 – Present', 'venture', 'aside', 'Electronics'),
+    ];
+    const s = arcSentence(arcModel(roles, at), label);
+    expect(s).toMatch(
+      /V ran alongside from November 2016\. By discipline: Mechanical, about 3 years from August 2011; Programming, about 12 years from January 2015; Electronics, 10 years alongside from November 2016\.$/,
+    );
+  });
+
+  it('does not list disciplines when there is only one', () => {
+    const s = arcSentence(arcModel([role('A', 'Jan 2011 – Present', 'aero')], at), label);
+    expect(s).not.toMatch(/By discipline/);
   });
 
   it('names the gap instead of claiming there was none', () => {
@@ -214,7 +342,8 @@ describe('arcSentence', () => {
     ];
     const s = arcSentence(arcModel(roles, at), label);
     expect(s).toMatch(/in 1 role with no gap between them: Aerospace 100%\./);
-    expect(s).toMatch(/V ran alongside from January 2012 to December 2013\.$/);
+    expect(s).toMatch(/V ran alongside from January 2012 to December 2013\. By discipline: /);
+    expect(s).toMatch(/; Venture, 2 years alongside from January 2012\.$/);
   });
 
   it('says whole years without months, and months without years', () => {

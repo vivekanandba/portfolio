@@ -33,10 +33,19 @@
     --c-accent: 29 78 216; /* #1D4ED8 */
     --c-accent-soft: 239 243 254; /* #EFF3FE */
     --c-accent-contrast: 255 255 255; /* text on accent buttons */
-    /* Domain hues — hairline-scale markers for the career arc only (see src/lib/domain.ts).
-       Must hold >=4.5:1 on paper in both schemes (enforced by tests/tokens.test.ts). */
-    --c-domain-aero: 180 83 9; /* drafting amber #B45309 */
-    --c-domain-health: 15 118 110; /* clinical teal #0F766E */
+    /* Colour means discipline, shade means industry (SPEC-0006 R14, ADR-0019;
+       the table is src/lib/domain.ts). Mechanical and electronics text, beside
+       the accent, which is programming's: each must hold >=4.5:1 on paper in
+       both schemes (tests/contract/tokens.test.ts). */
+    --c-mech: 180 83 9; /* drafting amber #B45309 */
+    --c-elec: 15 118 110; /* bench teal #0F766E */
+    /* One fill per industry. A second shade inside a discipline sits beside a
+       label and is never text, so it is not held to a text ratio. */
+    --c-era-aero: 180 83 9; /* #B45309 */
+    --c-era-rail: 221 161 94; /* #DDA15E */
+    --c-era-elec: 0 133 115; /* #008573 */
+    --c-era-health: 111 155 240; /* #6F9BF0 */
+    --c-era-ai: 29 78 216; /* #1D4ED8 */
   }
 
   /* Auto dark: follow the OS only when the visitor hasn't picked a theme.
@@ -52,15 +61,20 @@
       --c-accent: 96 165 250; /* lighter blue — keeps AA contrast on dark paper */
       --c-accent-soft: 23 33 56;
       --c-accent-contrast: 16 19 26; /* near-ink on the light-blue accent */
-      --c-domain-aero: 245 158 11; /* #F59E0B */
-      --c-domain-health: 20 184 166; /* #14B8A6 */
+      --c-mech: 245 158 11; /* #F59E0B */
+      --c-elec: 20 184 166; /* #14B8A6 */
+      --c-era-aero: 201 128 10; /* #C9800A */
+      --c-era-rail: 138 90 18; /* #8A5A12 */
+      --c-era-elec: 14 158 142; /* #0E9E8E */
+      --c-era-health: 47 95 168; /* #2F5FA8 */
+      --c-era-ai: 78 143 232; /* #4E8FE8 */
     }
   }
 
   /* Manual dark: the nav toggle stamps data-theme on <html> (persisted in
      localStorage, applied pre-paint in layout.tsx). Values MUST mirror the
-     auto-dark block above — tests/tokens.test.ts locks the auto block's
-     contrast; keep the two in sync. */
+     auto-dark block above — tests/contract/tokens.test.ts locks the auto
+     block's contrast and fails if the two differ. */
   :root[data-theme='dark'] {
     color-scheme: dark;
     --c-paper: 19 19 22;
@@ -71,8 +85,13 @@
     --c-accent: 96 165 250;
     --c-accent-soft: 23 33 56;
     --c-accent-contrast: 16 19 26;
-    --c-domain-aero: 245 158 11;
-    --c-domain-health: 20 184 166;
+    --c-mech: 245 158 11;
+    --c-elec: 20 184 166;
+    --c-era-aero: 201 128 10;
+    --c-era-rail: 138 90 18;
+    --c-era-elec: 14 158 142;
+    --c-era-health: 47 95 168;
+    --c-era-ai: 78 143 232;
   }
 
   /* Manual light: the light palette already lives in :root; only the
@@ -142,7 +161,7 @@
     transition: clip-path 1.6s cubic-bezier(0.33, 0, 0.2, 1) 0.2s;
   }
   .js .reveal.is-visible .arc-draw {
-    /* -2px on the right: the now cap sits half outside the box (overflow visible). */
+    /* -2px on the right: nothing at the right edge is shaved by the clip. */
     clip-path: inset(0 -2px 0 0);
   }
 
@@ -292,6 +311,12 @@
     .js .arc-draw {
       clip-path: none;
       transition: none;
+    }
+    /* The arc's bars are backgrounds, which browsers leave off paper by
+       default; without this the lanes print as empty tracks (SPEC-0006 R10). */
+    .arc-draw {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     /* Interface, not content: navigation, the tour bar and the palette have no

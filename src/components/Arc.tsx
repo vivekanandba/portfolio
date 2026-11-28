@@ -1,151 +1,158 @@
-import type { CSSProperties } from 'react';
 import { roles as allRoles } from '@/content';
 import type { Role } from '@/content/schema';
-import { arcModel, arcSentence, formatMonth, yearOf } from '@/lib/arc';
-import { domainColor, domainLabel } from '@/lib/domain';
-
-// SVG user units. The viewBox is 1000 wide and stretches to its container
-// (preserveAspectRatio="none"); the element's height is fixed in pixels by its
-// class, so one unit is one pixel vertically and the strokes below are kept at
-// one pixel by vector-effect.
-const W = 1000;
-const LANE = { top: 2, height: 14 }; // the primary lane
-const TICK = { top: 16, height: 5 }; // five-year ticks hang below it
-const ASIDE = { top: 25, height: 4 }; // the venture alongside
-const H = 30;
+import { aboutYears, arcModel, arcSentence, yearOf } from '@/lib/arc';
+import { disciplineColor, domainColor, domainLabel, domainShortLabel } from '@/lib/domain';
 
 type ArcProps = { roles?: readonly Role[]; now?: Date };
 
+/** Tick years are written only where they cannot collide with the edge labels. */
+const LABELLED = { from: 0.08, to: 0.9 };
+
 /**
- * The fifteen years drawn (SPEC-0006 R8–R11): one strip computed from `roles`,
- * the venture alongside on a thinner lane beneath, a label where the domain
- * changes. Server-rendered. The only motion is the `.arc-draw` clip wipe in
- * globals.css, keyed to the reveal the section already has.
+ * The fifteen years drawn (SPEC-0006 R8–R11): one lane per discipline on one
+ * time axis, computed from `roles`; an industry inside a lane is a shade of its
+ * discipline (R14), named above the bar where it begins. HTML rather than SVG,
+ * so every label is text that wraps, scales and is measured by
+ * tests/e2e/arc.spec.ts. Server-rendered. The only motion is the `.arc-draw`
+ * clip wipe in globals.css, keyed to the reveal the section already has.
  */
 export function Arc({ roles = allRoles, now }: ArcProps) {
   const model = arcModel(roles, now);
   const sentence = arcSentence(model, domainLabel);
   const pct = (fraction: number) => `${(fraction * 100).toFixed(3)}%`;
-  const ux = (fraction: number) => Number((fraction * W).toFixed(2));
+  const thin = model.lanes.some((l) => l.alongside);
+  const shades = model.lanes.some((l) => l.eras.length > 1);
   return (
     <div className="mb-12">
-      {/* Era labels: the visible alternative to the image. From lg each sits in
-          a box as wide as its era, so it begins where its colour begins; below
-          lg the same items wrap into a legend. */}
-      <ol
-        aria-label="Eras"
-        className="text-muted mb-2 flex flex-wrap gap-x-5 gap-y-1 text-xs font-medium tracking-[0.14em] uppercase lg:flex-nowrap lg:gap-0"
-      >
-        {model.eras.map((era) => (
-          <li
-            key={`${era.domain}-${era.startYear}`}
-            style={{ '--w': pct(era.w) } as CSSProperties}
-            className="flex items-center gap-2 whitespace-nowrap lg:min-w-0 lg:shrink-0 lg:grow-0 lg:basis-(--w)"
-          >
-            <span
-              aria-hidden="true"
-              className={`h-2 w-2 rounded-full ${domainColor(era.domain).bg}`}
-            />
-            {domainLabel(era.domain)} {era.startYear}
-          </li>
-        ))}
-      </ol>
+      {/* One image: the lanes below are its picture, the description its words.
+          Everything inside is presentational to assistive tech. */}
+      <div className="arc-draw space-y-4" role="img" aria-labelledby="arc-title arc-desc">
+        {/* One string child, so the name is exactly this. */}
+        <span id="arc-title" className="sr-only">
+          {`The career, ${yearOf(model.axis.start)} to now`}
+        </span>
+        <span id="arc-desc" className="sr-only">
+          {sentence}
+        </span>
 
-      <svg
-        role="img"
-        aria-labelledby="arc-title arc-desc"
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="none"
-        className="arc-draw block w-full overflow-visible"
-        style={{ height: H }}
-      >
-        {/* One string child: React renders a <title> with several children as empty. */}
-        <title id="arc-title">{`The career, ${yearOf(model.axis.start)} to now`}</title>
-        <desc id="arc-desc">{sentence}</desc>
-        {/* The track: a hairline the full width, so the strip reads as one span
-            even where two neutral segments meet. */}
-        <rect x={0} y={LANE.top} width={W} height={LANE.height} className="fill-hairline" />
-        {model.primary.map((s) => (
-          <rect
-            key={s.company}
-            data-arc-role={s.company}
-            data-arc-lane="primary"
-            x={ux(s.x)}
-            y={LANE.top}
-            width={ux(s.w)}
-            height={LANE.height}
-            className={domainColor(s.domain).fill}
-          />
-        ))}
-        {/* A paper hairline where one role hands to the next, so two roles in
-            one domain stay two. */}
-        {model.primary.slice(0, -1).map((s) => (
-          <line
-            key={`handover-${s.company}`}
-            x1={ux(s.x + s.w)}
-            x2={ux(s.x + s.w)}
-            y1={LANE.top}
-            y2={LANE.top + LANE.height}
-            className="stroke-paper"
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        {model.ticks.map((t) => (
-          <line
-            key={t.year}
-            x1={ux(t.x)}
-            x2={ux(t.x)}
-            y1={TICK.top}
-            y2={TICK.top + TICK.height}
-            className="stroke-muted"
-            strokeWidth={1}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        {/* Now: a cap at the right edge. */}
-        <line
-          x1={W}
-          x2={W}
-          y1={0}
-          y2={LANE.top + LANE.height + 2}
-          className="stroke-ink"
-          strokeWidth={2}
-          vectorEffect="non-scaling-stroke"
-        />
-        {model.asides.map((a) => (
-          <rect
-            key={a.company}
-            data-arc-role={a.company}
-            data-arc-lane="aside"
-            x={ux(a.x)}
-            y={ASIDE.top}
-            width={ux(a.w)}
-            height={ASIDE.height}
-            className={domainColor(a.domain).fill}
-          />
-        ))}
-      </svg>
+        {model.lanes.map((lane) => {
+          const last = lane.segments[lane.segments.length - 1];
+          return (
+            <div
+              key={lane.track}
+              data-arc-lane={lane.track}
+              data-arc-alongside={lane.alongside ? '' : undefined}
+              className="grid grid-cols-1 items-end gap-x-4 gap-y-1 md:grid-cols-[8.6rem_minmax(0,1fr)]"
+            >
+              {/* Below md the name and the span share a line; from md they
+                  stack in a column beside the lane. */}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 md:block">
+                <p className="text-ink flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block h-[9px] w-[9px] rounded-[2px] ${disciplineColor(lane.track).bg}`}
+                  />
+                  {lane.track}
+                </p>
+                <p className="tabular text-muted text-xs md:mt-0.5">
+                  <span className="md:block">{`${yearOf(lane.from)} → ${
+                    lane.present ? 'now' : yearOf(lane.to - 1)
+                  }`}</span>
+                  <span aria-hidden="true" className="md:hidden">
+                    {' · '}
+                  </span>
+                  <span>{aboutYears(lane.months)}</span>
+                  {/* From md the column is narrow: "alongside" takes its own line. */}
+                  {lane.alongside && (
+                    <>
+                      <span aria-hidden="true" className="md:hidden">
+                        {' · '}
+                      </span>
+                      <span className="md:block">alongside</span>
+                    </>
+                  )}
+                </p>
+              </div>
 
-      {/* The axis ends, for sighted readers. The description already gives the
-          exact span and the era list the years, so this is hidden from
-          assistive tech rather than read as two stray fragments. */}
-      <div aria-hidden="true" className="tabular text-muted mt-1 flex justify-between text-xs">
-        <span>{yearOf(model.axis.start)}</span>
-        <span>now</span>
-      </div>
-      {model.asides.map((a) => (
-        <p
-          key={a.company}
-          style={{ '--x': pct(a.x) } as CSSProperties}
-          className="text-muted mt-1 text-xs lg:ml-(--x)"
-        >
-          {a.company} · alongside{' '}
-          {a.present
-            ? `since ${formatMonth(a.from)}`
-            : `from ${formatMonth(a.from)} to ${formatMonth(a.to - 1)}`}
+              <div data-arc-track="">
+                <div className="relative h-4">
+                  {lane.eras.map((era) => (
+                    <span
+                      key={`${era.domain}-${era.x}`}
+                      data-arc-era={era.domain}
+                      style={{ left: pct(era.x), width: pct(era.w) }}
+                      className="text-muted absolute top-0 block overflow-hidden pr-1 text-[11px] leading-4 font-semibold tracking-[0.12em] text-ellipsis whitespace-nowrap uppercase"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`mr-1.5 inline-block h-[7px] w-[7px] rounded-full align-[1px] ${domainColor(era.domain).bg}`}
+                      />
+                      {lane.alongside ? (
+                        era.companies.join(' · ')
+                      ) : (
+                        <>
+                          <span className="lg:hidden">{domainShortLabel(era.domain)}</span>
+                          <span className="hidden lg:inline">{domainLabel(era.domain)}</span>
+                        </>
+                      )}
+                    </span>
+                  ))}
+                </div>
+                <div className={`relative mt-1 ${lane.alongside ? 'h-1.5' : 'h-4'}`}>
+                  {/* The track: the whole axis, faint, so a lane that begins
+                      late still reads as the same fifteen years. */}
+                  <div className="bg-hairline/60 absolute inset-0 rounded-[3px]" />
+                  {lane.segments.map((s) => (
+                    <div
+                      key={`${s.company}-${s.from}`}
+                      data-arc-role={s.company}
+                      style={{
+                        left: pct(s.x),
+                        // A 2px gap where one role hands to the next, so two
+                        // roles in one industry stay two.
+                        width: s === last ? pct(s.w) : `calc(${pct(s.w)} - 2px)`,
+                      }}
+                      className={`absolute inset-y-0 rounded-[3px] ${domainColor(s.domain).bg}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* The axis, under the lanes and beside nothing. The description gives
+            the exact months, so it is decoration to assistive tech. */}
+        <div aria-hidden="true" data-arc-axis="" className="md:pl-[9.6rem]">
+          <div className="tabular text-muted relative h-6 text-xs">
+            <span className="absolute top-1.5 left-0">{yearOf(model.axis.start)}</span>
+            {model.ticks.map((t) => (
+              <span key={t.year}>
+                <span
+                  data-arc-tick=""
+                  style={{ left: pct(t.x) }}
+                  className="bg-muted/60 absolute top-0 h-1 w-px"
+                />
+                {t.x > LABELLED.from && t.x < LABELLED.to && (
+                  <span
+                    style={{ left: pct(t.x) }}
+                    className="absolute top-1.5 flex w-0 justify-center"
+                  >
+                    {t.year}
+                  </span>
+                )}
+              </span>
+            ))}
+            <span className="absolute top-1.5 right-0">now</span>
+          </div>
+        </div>
+
+        <p className="text-muted text-xs">
+          Each discipline on its own lane, on one time axis.
+          {thin && ' A thick bar is full-time work; a thin one ran alongside it.'}
+          {shades && ' A second shade is a second industry inside the same discipline.'}
         </p>
-      ))}
+      </div>
     </div>
   );
 }
