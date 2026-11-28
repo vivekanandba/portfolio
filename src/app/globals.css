@@ -102,13 +102,14 @@
 
   html {
     scroll-behavior: smooth;
-    /* Offset for the sticky header on anchor jumps: the bar and, below lg, the
-       section rail under it (SPEC-0005 R8). */
-    scroll-padding-top: 7.5rem;
+    scroll-padding-top: 5rem; /* offset for the sticky nav on anchor jumps */
   }
-  @media (min-width: 64rem) {
-    html {
-      scroll-padding-top: 5rem;
+  /* Below lg the landing bar carries the section rail (SPEC-0005 R8), so its
+     anchors clear both. Only where the rail is: a project or post bar has none,
+     and its anchors landed a rail's height too low (found in review of #122). */
+  @media (max-width: 63.999rem) {
+    html:has(nav[aria-label='Sections']) {
+      scroll-padding-top: 7.5rem;
     }
   }
 

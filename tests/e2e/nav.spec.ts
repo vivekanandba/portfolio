@@ -115,6 +115,24 @@ test.describe('the section rail', () => {
     expect(top).toBeLessThanOrEqual(Math.ceil(header.y + header.height) + 40);
   });
 
+  test('grows the anchor offset only where there is a rail', async ({ page }) => {
+    // A post's own bar has no rail: an "In this post" entry lands just under
+    // it, not a rail's height lower (found in review of #122).
+    await page.setViewportSize({ width: 412, height: 800 });
+    await page.goto('writing/the-body-the-wiring-the-brain/');
+    await hydrated(page);
+    const entry = page.getByRole('navigation', { name: 'In this post' }).getByRole('link').nth(1);
+    const id = (await entry.getAttribute('href'))!.slice(1);
+    await entry.click();
+    const bottom = await page
+      .locator('header')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    const top = await page.locator(`[id="${id}"]`).evaluate((el) => el.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(bottom - 1);
+    expect(top).toBeLessThanOrEqual(bottom + 24);
+  });
+
   test('keeps the section in view marked, and in sight inside the rail', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('');
