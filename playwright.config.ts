@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // A retry that turns a failure green hides a timing defect (CON-VER-008).
+  failOnFlakyTests: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     // Trailing slash so relative goto('') resolves to the base-path root, not origin.
@@ -38,6 +40,14 @@ export default defineConfig({
        * genuine antialiasing drift is a handful of pixels, not hundreds.
        */
       maxDiffPixels: 120,
+      /**
+       * Writing a baseline takes two identical captures in a row; comparing
+       * takes one. The strip (twelve photographs, 1280x1113) took 3.2s per
+       * capture on the shared VM at load 21, so the default 5s fitted a check
+       * and never a rewrite (2026-12-05). This is a budget, not a tolerance:
+       * every pixel must still match.
+       */
+      timeout: 20_000,
       animations: 'disabled',
       caret: 'hide',
     },
