@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { load } from 'js-yaml';
+import { satisfies } from 'semver';
 
 /**
  * The delivery path is code too, and none of it is covered by the application
@@ -12,8 +13,28 @@ import { load } from 'js-yaml';
 const ROOT = resolve(__dirname, '../..');
 const DIR = join(ROOT, '.github/workflows');
 const workflows = readdirSync(DIR)
-  .filter((f) => f.endsWith('.yml'))
+  .filter((f) => /\.ya?ml$/.test(f))
   .map((f) => [f, readFileSync(join(DIR, f), 'utf8')] as const);
+
+/**
+ * setup-node with `check-latest: true` installs the newest release of the major
+ * it is given, which a test cannot know. `${major}.999.999` stands for it: any
+ * floor in the major passes and a ceiling inside it fails (the safe side). A
+ * floor above the newest real release would pass, so where the local Node has
+ * the same major it is checked too, as a real release.
+ */
+export function nodeMajorAccepts(major: number, range: string): boolean {
+  const local = process.versions.node;
+  if (Number(local.split('.')[0]) === major && !satisfies(local, range)) return false;
+  return satisfies(`${major}.999.999`, range);
+}
+
+/** npm's `os`: a list of allowed platforms, or of `!`-negated ones to refuse. */
+export function installsOnLinux(os?: string[]): boolean {
+  if (!os || os.length === 0 || (os.length === 1 && os[0] === 'any')) return true;
+  if (os.includes('!linux')) return false;
+  return os.includes('linux') || os.every((o) => o.startsWith('!'));
+}
 
 describe('the workflows', () => {
   it('there are some, and they are read', () => {
@@ -199,6 +220,118 @@ describe('the workflows are ones Actions will start', () => {
         `mcr.microsoft.com/playwright:v${version}-noble`,
       );
     }
+  });
+
+  it('sets up a Node every installed package accepts', () => {
+    // vitest 5 requires Node ^22.12.0 and CI ran Node 20 from #105 to #124: it
+    // passed until a test failed, when vitest's own error formatter called
+    // Map.groupBy, absent before Node 21, and hid the failure behind a TypeError
+    // (SPEC-0003 R13). Each setup-node names a major with `check-latest: true`,
+    // so what runs is that major's newest release (nodeMajorAccepts).
+    const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as {
+      packages: Record<string, { engines?: { node?: string }; os?: string[] }>;
+    };
+    const ranges = Object.entries(lock.packages)
+      .filter(
+        ([path, pkg]) => (path === '' || path.startsWith('node_modules/')) && pkg.engines?.node,
+      )
+      .filter(([, pkg]) => installsOnLinux(pkg.os))
+      .map(([path, pkg]) => [path || 'package.json', pkg.engines!.node!] as const);
+    const versions = parsed.flatMap(([name, wf]) =>
+      Object.entries(wf.jobs ?? {}).flatMap(([job, j]) =>
+        (j.steps ?? [])
+          .filter((s) => s.uses?.startsWith('actions/setup-node@'))
+          .map((s) => [`${name} › ${job}`, String(s.with?.['node-version'])] as const),
+      ),
+    );
+    expect(versions.length).toBeGreaterThan(0);
+    const vitest = ranges.find(([p]) => p === 'node_modules/vitest');
+    expect(vitest, 'vitest declares its engines').toBeDefined();
+    for (const [where, version] of versions) {
+      expect(version, `${where} pins a major`).toMatch(/^\d+$/);
+      const refused = ranges
+        .filter(([, r]) => !nodeMajorAccepts(Number(version), r))
+        .map(([p]) => p);
+      expect(refused, `${where} runs Node ${version}, which these refuse`).toEqual([]);
+    }
+  });
+
+  it('reads an engines range the way npm does, upper bounds included', () => {
+    // Round 1 of #127: reading only the first comparator let `~22.1.0` pass on
+    // Node 22 and failed a hyphen range that accepts it.
+    const cases: [string, number, boolean][] = [
+      ['^22.12.0 || ^24.0.0 || >=26.0.0', 22, true],
+      ['^22.12.0 || ^24.0.0 || >=26.0.0', 20, false],
+      ['>=18.0.0 <22', 22, false],
+      ['~22.1.0', 22, false],
+      ['22.1.0', 22, false],
+      ['>22', 22, false],
+      ['20 - 22', 22, true],
+      ['x', 22, true],
+      ['<23', 22, true],
+      ['>= 20.0.0', 22, true],
+    ];
+    for (const [range, major, want] of cases) {
+      expect(nodeMajorAccepts(major, range), `${range} on Node ${major}`).toBe(want);
+    }
+  });
+
+  it('checks every package that installs on Linux, negated os lists included', () => {
+    expect(installsOnLinux(undefined)).toBe(true);
+    expect(installsOnLinux(['linux', 'darwin'])).toBe(true);
+    expect(installsOnLinux(['win32'])).toBe(false);
+    expect(installsOnLinux(['!win32'])).toBe(true);
+    expect(installsOnLinux(['!linux'])).toBe(false);
+    expect(installsOnLinux(['any'])).toBe(true);
+  });
+
+  it('installs the newest release of the major it names, so the check above is about what runs', () => {
+    for (const [name, wf] of parsed) {
+      for (const [job, j] of Object.entries(wf.jobs ?? {})) {
+        for (const step of (j.steps ?? []).filter((s) =>
+          s.uses?.startsWith('actions/setup-node@'),
+        )) {
+          expect(step.with?.['check-latest'], `${name} › ${job}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('reads every workflow file, .yaml as well as .yml', () => {
+    expect(workflows.map(([f]) => f).sort()).toEqual(
+      readdirSync(DIR)
+        .filter((f) => /\.ya?ml$/.test(f))
+        .sort(),
+    );
+  });
+
+  it('declares the Node this repo needs, so a local install says so too', () => {
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+      engines?: { node?: string };
+    };
+    expect(pkg.engines?.node).toBeDefined();
+    expect(nodeMajorAccepts(20, pkg.engines!.node!)).toBe(false);
+    // No wider than what is installed: a version the root range promises must
+    // be one every Linux package accepts (22.12 was promised and eslint's
+    // visitor-keys needs 22.13 — review round 2 of #127).
+    const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as {
+      packages: Record<string, { engines?: { node?: string }; os?: string[] }>;
+    };
+    const installed = Object.entries(lock.packages).filter(
+      ([path, pkg]) =>
+        path.startsWith('node_modules/') && pkg.engines?.node && installsOnLinux(pkg.os),
+    );
+    for (const v of ['22.12.0', '22.13.0', '23.0.0', '24.0.0', '25.0.0', '26.0.0']) {
+      if (!satisfies(v, pkg.engines!.node!)) continue;
+      const refuse = installed.filter(([, p]) => !satisfies(v, p.engines!.node!)).map(([n]) => n);
+      expect(refuse, `package.json promises Node ${v}`).toEqual([]);
+    }
+  });
+
+  it('fails a test that passed only on retry (CON-VER-008)', () => {
+    const config = readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8');
+    expect(config).toMatch(/^\s*retries:/m);
+    expect(config).toMatch(/^\s*failOnFlakyTests:\s*!!process\.env\.CI,/m);
   });
 
   it('the checks job checks out full history, so the spec-discipline diff has a base', () => {
