@@ -6,7 +6,7 @@ Content is **typed data, not markup**: everything rendered on the page lives in 
 
 ## Development
 
-Requires Node 22.12 or later (vitest 5 refuses anything older; `package.json` says so in `engines`).
+Requires Node 22.13+, 24, or 26+ — the range in `package.json` `engines`, which a contract test keeps within what every installed package accepts.
 
 ```bash
 npm ci                  # install

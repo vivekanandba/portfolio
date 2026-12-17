@@ -18,16 +18,20 @@ const workflows = readdirSync(DIR)
 
 /**
  * setup-node with `check-latest: true` installs the newest release of the major
- * it is given, so a major is checked as that newest release: `${major}.999.999`
- * stands for it, an upper bound inside the major refuses it as npm would.
+ * it is given, which a test cannot know. `${major}.999.999` stands for it: any
+ * floor in the major passes and a ceiling inside it fails (the safe side). A
+ * floor above the newest real release would pass, so where the local Node has
+ * the same major it is checked too, as a real release.
  */
 export function nodeMajorAccepts(major: number, range: string): boolean {
+  const local = process.versions.node;
+  if (Number(local.split('.')[0]) === major && !satisfies(local, range)) return false;
   return satisfies(`${major}.999.999`, range);
 }
 
 /** npm's `os`: a list of allowed platforms, or of `!`-negated ones to refuse. */
 export function installsOnLinux(os?: string[]): boolean {
-  if (!os || os.length === 0) return true;
+  if (!os || os.length === 0 || (os.length === 1 && os[0] === 'any')) return true;
   if (os.includes('!linux')) return false;
   return os.includes('linux') || os.every((o) => o.startsWith('!'));
 }
@@ -278,6 +282,7 @@ describe('the workflows are ones Actions will start', () => {
     expect(installsOnLinux(['win32'])).toBe(false);
     expect(installsOnLinux(['!win32'])).toBe(true);
     expect(installsOnLinux(['!linux'])).toBe(false);
+    expect(installsOnLinux(['any'])).toBe(true);
   });
 
   it('installs the newest release of the major it names, so the check above is about what runs', () => {
@@ -306,6 +311,27 @@ describe('the workflows are ones Actions will start', () => {
     };
     expect(pkg.engines?.node).toBeDefined();
     expect(nodeMajorAccepts(20, pkg.engines!.node!)).toBe(false);
+    // No wider than what is installed: a version the root range promises must
+    // be one every Linux package accepts (22.12 was promised and eslint's
+    // visitor-keys needs 22.13 — review round 2 of #127).
+    const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as {
+      packages: Record<string, { engines?: { node?: string }; os?: string[] }>;
+    };
+    const installed = Object.entries(lock.packages).filter(
+      ([path, pkg]) =>
+        path.startsWith('node_modules/') && pkg.engines?.node && installsOnLinux(pkg.os),
+    );
+    for (const v of ['22.12.0', '22.13.0', '23.0.0', '24.0.0', '25.0.0', '26.0.0']) {
+      if (!satisfies(v, pkg.engines!.node!)) continue;
+      const refuse = installed.filter(([, p]) => !satisfies(v, p.engines!.node!)).map(([n]) => n);
+      expect(refuse, `package.json promises Node ${v}`).toEqual([]);
+    }
+  });
+
+  it('fails a test that passed only on retry (CON-VER-008)', () => {
+    const config = readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8');
+    expect(config).toMatch(/^\s*retries:/m);
+    expect(config).toMatch(/^\s*failOnFlakyTests:\s*!!process\.env\.CI,/m);
   });
 
   it('the checks job checks out full history, so the spec-discipline diff has a base', () => {
