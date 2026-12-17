@@ -6,7 +6,7 @@ Content is **typed data, not markup**: everything rendered on the page lives in 
 
 ## Development
 
-Requires Node 20.
+Requires Node 22.12 or later (vitest 5 refuses anything older; `package.json` says so in `engines`).
 
 ```bash
 npm ci                  # install

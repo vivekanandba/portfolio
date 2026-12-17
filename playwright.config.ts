@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // A retry that turns a failure green hides a timing defect (CON-VER-008).
+  failOnFlakyTests: !!process.env.CI,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     // Trailing slash so relative goto('') resolves to the base-path root, not origin.
