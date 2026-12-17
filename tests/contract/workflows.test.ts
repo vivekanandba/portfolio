@@ -201,6 +201,44 @@ describe('the workflows are ones Actions will start', () => {
     }
   });
 
+  it('sets up a Node every installed package accepts', () => {
+    // vitest 5 requires Node ^22.12.0 and CI ran Node 20 from #105 to #124: it
+    // passed until a test failed, when vitest's own error formatter called
+    // Map.groupBy, absent before Node 21, and hid the failure behind a TypeError
+    // (SPEC-0003 R13). setup-node takes a major and installs its latest release,
+    // so a major is read as "some 22.x at or above any floor in that major".
+    const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as {
+      packages: Record<string, { engines?: { node?: string }; os?: string[] }>;
+    };
+    // A package for another OS (sharp's win32 builds) is never installed here.
+    const ranges = Object.entries(lock.packages)
+      .filter(([path, pkg]) => path.startsWith('node_modules/') && pkg.engines?.node)
+      .filter(([, pkg]) => !pkg.os || pkg.os.includes('linux'))
+      .map(([path, pkg]) => [path, pkg.engines!.node!] as const);
+    const accepts = (major: number, range: string) =>
+      range.split('||').some((alt) => {
+        const m = /^\s*(\^|~|>=|>)?\s*v?(\d+)/.exec(alt);
+        if (!m) return alt.trim() === '*' || alt.trim() === '';
+        const floor = Number(m[2]);
+        return m[1] === '>=' || m[1] === '>' ? major >= floor : major === floor;
+      });
+    const versions = parsed.flatMap(([name, wf]) =>
+      Object.entries(wf.jobs ?? {}).flatMap(([job, j]) =>
+        (j.steps ?? [])
+          .filter((s) => s.uses?.startsWith('actions/setup-node@'))
+          .map((s) => [`${name} › ${job}`, String(s.with?.['node-version'])] as const),
+      ),
+    );
+    expect(versions.length).toBeGreaterThan(0);
+    const vitest = ranges.find(([p]) => p === 'node_modules/vitest');
+    expect(vitest, 'vitest declares its engines').toBeDefined();
+    for (const [where, version] of versions) {
+      expect(version, `${where} pins a major`).toMatch(/^\d+$/);
+      const refused = ranges.filter(([, r]) => !accepts(Number(version), r)).map(([p]) => p);
+      expect(refused, `${where} runs Node ${version}, which these refuse`).toEqual([]);
+    }
+  });
+
   it('the checks job checks out full history, so the spec-discipline diff has a base', () => {
     const ci = parsed.find(([n]) => n === 'ci.yml')![1];
     const checkout = (ci.jobs.checks.steps ?? []).find((s) =>

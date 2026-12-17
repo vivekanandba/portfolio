@@ -38,6 +38,14 @@ export default defineConfig({
        * genuine antialiasing drift is a handful of pixels, not hundreds.
        */
       maxDiffPixels: 120,
+      /**
+       * Writing a baseline takes two identical captures in a row; comparing
+       * takes one. The strip (twelve photographs, 1280x1113) took 3.2s per
+       * capture on the shared VM at load 21, so the default 5s fitted a check
+       * and never a rewrite (2026-12-05). This is a budget, not a tolerance:
+       * every pixel must still match.
+       */
+      timeout: 20_000,
       animations: 'disabled',
       caret: 'hide',
     },
