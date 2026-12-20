@@ -1,8 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { load } from 'js-yaml';
-import { satisfies } from 'semver';
+import { satisfies, subset } from 'semver';
 
 /**
  * The delivery path is code too, and none of it is covered by the application
@@ -21,12 +21,26 @@ const workflows = readdirSync(DIR)
  * it is given, which a test cannot know. `${major}.999.999` stands for it: any
  * floor in the major passes and a ceiling inside it fails (the safe side). A
  * floor above the newest real release would pass, so where the local Node has
- * the same major it is checked too, as a real release.
+ * the same major it is checked too, as a real release. `local` is an argument
+ * so both sides of that can be tested.
  */
-export function nodeMajorAccepts(major: number, range: string): boolean {
-  const local = process.versions.node;
+export function nodeMajorAccepts(
+  major: number,
+  range: string,
+  local: string = process.versions.node,
+): boolean {
   if (Number(local.split('.')[0]) === major && !satisfies(local, range)) return false;
   return satisfies(`${major}.999.999`, range);
+}
+
+/**
+ * Whether every Node a promised range admits is one the package accepts: the
+ * whole range, so raising its floor moves the check with it and an open top
+ * (`>=26`) meets a package's ceiling (`<27`). Sampling versions missed one
+ * side or the other (follow-ups from #127, and round 1 of #130).
+ */
+export function promisesOnlyAccepted(promised: string, accepted: string): boolean {
+  return subset(promised, accepted);
 }
 
 /** npm's `os`: a list of allowed platforms, or of `!`-negated ones to refuse. */
@@ -252,7 +266,10 @@ describe('the workflows are ones Actions will start', () => {
       const refused = ranges
         .filter(([, r]) => !nodeMajorAccepts(Number(version), r))
         .map(([p]) => p);
-      expect(refused, `${where} runs Node ${version}, which these refuse`).toEqual([]);
+      expect(
+        refused,
+        `${where} runs the newest Node ${version} (also checked as the local ${process.versions.node} when that is a ${version}), which these refuse`,
+      ).toEqual([]);
     }
   });
 
@@ -274,6 +291,27 @@ describe('the workflows are ones Actions will start', () => {
     for (const [range, major, want] of cases) {
       expect(nodeMajorAccepts(major, range), `${range} on Node ${major}`).toBe(want);
     }
+  });
+
+  it('takes the local Node as an argument, so both sides of that check can be tested', () => {
+    // A floor above the newest real 22 must fail when the local Node is a 22,
+    // and the major alone decides when it is not (follow-up from #127).
+    expect(nodeMajorAccepts(22, '>=22.99.0', '22.5.0')).toBe(false);
+    expect(nodeMajorAccepts(22, '>=22.99.0', '24.1.0')).toBe(true);
+    expect(nodeMajorAccepts(22, '^22.12.0', '22.13.0')).toBe(true);
+  });
+
+  it('compares what package.json promises with what a package accepts, range against range', () => {
+    // A fixed sample list stopped checking once the floor was raised past it
+    // (`^22.20.0` promises none of 22.12, 22.13 or 23), and sampling only each
+    // floor missed a ceiling above an open top.
+    const root = '^22.13.0 || ^24.0.0 || >=26.0.0';
+    expect(promisesOnlyAccepted(root, '>=22.12.0')).toBe(true);
+    expect(promisesOnlyAccepted(root, '^18.18.0 || ^20.9.0 || >=21.1.0')).toBe(true);
+    expect(promisesOnlyAccepted('^22.12.0', '^22.13.0')).toBe(false);
+    expect(promisesOnlyAccepted('^22.20.0', '^22.13.0')).toBe(true);
+    expect(promisesOnlyAccepted('>=26.0.0', '<27')).toBe(false);
+    expect(promisesOnlyAccepted(root, '^22.13.0 || ^24.0.0')).toBe(false);
   });
 
   it('checks every package that installs on Linux, negated os lists included', () => {
@@ -321,17 +359,30 @@ describe('the workflows are ones Actions will start', () => {
       ([path, pkg]) =>
         path.startsWith('node_modules/') && pkg.engines?.node && installsOnLinux(pkg.os),
     );
-    for (const v of ['22.12.0', '22.13.0', '23.0.0', '24.0.0', '25.0.0', '26.0.0']) {
-      if (!satisfies(v, pkg.engines!.node!)) continue;
-      const refuse = installed.filter(([, p]) => !satisfies(v, p.engines!.node!)).map(([n]) => n);
-      expect(refuse, `package.json promises Node ${v}`).toEqual([]);
-    }
+    const promised = pkg.engines!.node!;
+    const refuse = installed
+      .filter(([, p]) => !promisesOnlyAccepted(promised, p.engines!.node!))
+      .map(([n, p]) => `${n} (${p.engines!.node})`);
+    expect(refuse, `package.json promises ${promised}`).toEqual([]);
   });
 
-  it('fails a test that passed only on retry (CON-VER-008)', () => {
-    const config = readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8');
-    expect(config).toMatch(/^\s*retries:/m);
-    expect(config).toMatch(/^\s*failOnFlakyTests:\s*!!process\.env\.CI,/m);
+  it('fails a test that passed only on retry (CON-VER-008)', async () => {
+    // The config as Playwright reads it, not its source text: a regex passed
+    // whatever the expression evaluated to (follow-up from #127).
+    const load = async (ci: string) => {
+      vi.stubEnv('CI', ci);
+      vi.resetModules();
+      return (await import('../../playwright.config')).default;
+    };
+    try {
+      const inCi = await load('true');
+      expect(inCi.retries).toBeGreaterThan(0);
+      expect(inCi.failOnFlakyTests).toBe(true);
+      expect((await load('')).failOnFlakyTests).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   it('the checks job checks out full history, so the spec-discipline diff has a base', () => {
