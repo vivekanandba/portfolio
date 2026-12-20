@@ -122,7 +122,9 @@ describe('Reveal', () => {
       </Reveal>,
     );
     const box = screen.getByText('delayed').parentElement!;
-    expect(box).toHaveStyle({ transitionDelay: '120ms' });
+    // What Reveal writes, read as written: jsdom 31 serializes the computed
+    // value as a browser does (`0.12s`), which `toHaveStyle` compares against.
+    expect(box.style.transitionDelay).toBe('120ms');
     expect(box).toHaveClass('extra');
 
     render(

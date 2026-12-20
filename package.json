@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "description": "Personal portfolio of Vivekanand Balakrishnan — Engineer, Intrapreneur, AI-Native Architect",
   "scripts": {
@@ -62,7 +62,7 @@
     "eslint": "9.18.0",
     "eslint-config-next": "15.5.29",
     "jest-axe": "11.0.0",
-    "jsdom": "25.0.1",
+    "jsdom": "31.0.1",
     "postcss": "8.5.35",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
