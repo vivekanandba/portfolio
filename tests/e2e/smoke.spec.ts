@@ -44,19 +44,33 @@ test('resume PDF link resolves under the base path', async ({ page, baseURL }) =
   expect(res.headers()['content-type']).toContain('pdf');
 });
 
-test('og:image is absolute and resolves to a real PNG', async ({ page, baseURL }) => {
-  await page.goto('');
-  const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute('content');
-  expect(ogImage).toBeTruthy();
-  expect(ogImage).toContain('/portfolio/');
+test('every page names a social card, under the base path, that is a real PNG', async ({
+  request,
+  baseURL,
+}) => {
+  const xml = await (await request.get(new URL('sitemap.xml', baseURL).toString())).text();
+  const pages = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  expect(pages.length).toBeGreaterThan(5);
 
-  // The card is generated, so it is served extensionless with a content hash
-  // and Pages returns it as octet-stream. The PNG signature is the only honest
-  // check; the content type is not one.
-  const meta = new URL(ogImage!);
-  const res = await page.request.get(new URL(meta.pathname + meta.search, baseURL).toString());
-  expect(res.status()).toBe(200);
-  expect((await res.body()).subarray(0, 4).toString('hex')).toBe('89504e47');
+  const served = new Map<string, boolean>();
+  for (const page of pages) {
+    const html = await (await request.get(new URL(page, baseURL).toString())).text();
+    for (const name of ['property="og:image"', 'name="twitter:image"']) {
+      const card = new RegExp(`<meta ${name} content="([^"]*)"`).exec(html)?.[1];
+      expect(card, `${page} has no ${name}`).toBeTruthy();
+      expect(card, page).toMatch(/^https:\/\/[^/]+\/portfolio\//);
+
+      // The card is generated, so it is served extensionless and Pages returns it
+      // as octet-stream. The PNG signature is the only honest check.
+      const { pathname, search } = new URL(card!.replace(/&amp;/g, '&'));
+      if (!served.has(pathname)) {
+        const res = await request.get(new URL(pathname + search, baseURL).toString());
+        const head = (await res.body()).subarray(0, 4).toString('hex');
+        served.set(pathname, res.status() === 200 && head === '89504e47');
+      }
+      expect(served.get(pathname), `${page} → ${pathname}`).toBe(true);
+    }
+  }
 });
 
 test('the marks and the manifest are linked and served', async ({ page, baseURL }) => {

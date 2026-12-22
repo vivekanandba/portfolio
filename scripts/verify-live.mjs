@@ -202,18 +202,23 @@ await check('canonical URLs keep the base path', '/writing/', async (res) => {
 
 // 8. The social card is a real PNG. Extensionless and served as octet-stream by
 //    Pages, so the signature is the only honest check, not the content type.
-await check('the social card is a real image', '/', async (res) => {
-  const html = await res.text();
-  const meta = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1];
-  expect(meta, 'no og:image');
-  const path = new URL(meta.replace(/&amp;/g, '&')).pathname.replace(/^\/portfolio/, '');
-  const search = new URL(meta.replace(/&amp;/g, '&')).search;
-  const { res: img } = await get(`${path}${search}`);
-  expect(img?.ok, `og:image ${path} returned ${img?.status}`);
-  const head = Buffer.from(await img.arrayBuffer())
-    .subarray(0, 4)
-    .toString('hex');
-  expect(head === '89504e47', `og:image is not a PNG (starts ${head})`);
+//    Its address must carry the base path: this once stripped `/portfolio`
+//    before fetching, so a card address without it would have passed.
+await check('every kind of page has a real social card', '/', async () => {
+  for (const page of ROUTES.filter((r) => r.endsWith('/'))) {
+    const { res } = await get(page);
+    const html = (await res?.text()) ?? '';
+    const card = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1];
+    expect(card, `${page} has no og:image`);
+    const url = card.replace(/&amp;/g, '&');
+    expect(url.startsWith(`${BASE}/`), `${page} names ${url}, outside ${BASE}`);
+    const { res: img } = await get(url.slice(BASE.length));
+    expect(img?.ok, `${page} names ${url}, which returned ${img?.status}`);
+    const head = Buffer.from(await img.arrayBuffer())
+      .subarray(0, 4)
+      .toString('hex');
+    expect(head === '89504e47', `${url} is not a PNG (starts ${head})`);
+  }
 });
 
 // 9. The feed parses and has one entry per published post.

@@ -60,6 +60,34 @@ describe('siteMetadata', () => {
   });
 });
 
+describe('pages with no card of their own', () => {
+  it.each([
+    ['work', workIndexMetadata()],
+    ['writing', writingIndexMetadata(3)],
+    ['recommendations', recommendationsMetadata()],
+    ['archive', archiveMetadata('legend')],
+  ])('%s names the site card, for both readers of it', (_, meta) => {
+    const url = `${BASE}/opengraph-image`;
+    expect((meta.openGraph as { images?: unknown }).images).toMatchObject([{ url }]);
+    expect((meta.twitter as { images?: unknown }).images).toMatchObject([{ url }]);
+  });
+
+  it('leaves projects and posts to their own generated cards', () => {
+    const cs = caseStudyMetadata(caseStudies[0]);
+    const post = postMetadata({
+      slug: 's',
+      title: 't',
+      summary: 'x',
+      date: '2026-01-01',
+      tags: [],
+    });
+    for (const meta of [cs, post]) {
+      expect((meta.openGraph as { images?: unknown }).images).toBeUndefined();
+      expect((meta.twitter as { images?: unknown }).images).toBeUndefined();
+    }
+  });
+});
+
 describe('workIndexMetadata', () => {
   const meta = workIndexMetadata();
 

@@ -10,8 +10,8 @@ const DESCRIPTION = profile.valueProp;
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://vivekanandba.github.io/portfolio';
 // The social card is generated at build by src/app/opengraph-image.tsx — a Next
-// file convention, so every route that does not supply its own inherits it and
-// Next applies the base path itself. Setting `images` here would override that
+// file convention, so every route that sets no `openGraph` of its own inherits it
+// and Next applies the base path itself. Setting `images` here would override that
 // with a hand-made file, which is what this replaced: a static og.png that had
 // drifted out of the site's typography and could not be regenerated from
 // anything (SPEC-0004 R6).
@@ -22,6 +22,11 @@ export const SITE_URL =
 // double it (…/portfolio/portfolio/…). Explicit absolute URLs below
 // (canonicals, og.png) are strings and don't depend on this.
 const SITE_ORIGIN = new URL(SITE_URL).origin;
+
+// A page that sets its own `openGraph` replaces the parent's whole object, the
+// inherited card with it. So the index pages, which have no card of their own,
+// name the site's. Pages with a co-located opengraph-image.tsx must not.
+const SITE_CARD = [{ url: `${SITE_URL}/opengraph-image`, width: 1200, height: 630, alt: TITLE }];
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -68,8 +73,8 @@ export function workIndexMetadata(): Metadata {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, type: 'website', url },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, type: 'website', url, images: SITE_CARD },
+    twitter: { card: 'summary_large_image', title, description, images: SITE_CARD },
   };
 }
 
@@ -84,8 +89,8 @@ export function archiveMetadata(era: string): Metadata {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, type: 'website', url },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, type: 'website', url, images: SITE_CARD },
+    twitter: { card: 'summary_large_image', title, description, images: SITE_CARD },
   };
 }
 
@@ -98,8 +103,8 @@ export function recommendationsMetadata(): Metadata {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, type: 'website', url },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, type: 'website', url, images: SITE_CARD },
+    twitter: { card: 'summary_large_image', title, description, images: SITE_CARD },
   };
 }
 
@@ -141,8 +146,8 @@ export function writingIndexMetadata(count: number): Metadata {
     title,
     description,
     alternates: { canonical: url, types: { 'application/atom+xml': `${SITE_URL}/feed.xml` } },
-    openGraph: { title, description, type: 'website', url },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, type: 'website', url, images: SITE_CARD },
+    twitter: { card: 'summary_large_image', title, description, images: SITE_CARD },
   };
 }
 
