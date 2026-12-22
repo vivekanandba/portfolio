@@ -52,7 +52,7 @@ for _ in $(seq 1 30); do
 done
 
 ARGS=(npx playwright test --project=visual)
-[ "$MODE" = "--check" ] || ARGS+=(--update-snapshots)
+[ "$MODE" = "--check" ] || ARGS+=(--update-snapshots=all)
 
 docker run --rm --network host \
   --user "$(id -u):$(id -g)" -e HOME=/tmp \

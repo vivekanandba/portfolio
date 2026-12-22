@@ -47,9 +47,9 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
-    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@types/hast": "3.0.5",
     "@types/jest-axe": "3.5.9",
@@ -62,7 +62,7 @@
     "eslint": "9.18.0",
     "eslint-config-next": "15.5.29",
     "jest-axe": "11.0.0",
-    "jsdom": "31.0.1",
+    "jsdom": "31.3.0",
     "postcss": "8.5.35",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
@@ -70,7 +70,7 @@
     "serve": "14.2.8",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vite": "8.4.3",
+    "vite": "8.4.5",
     "vitest": "5.1.2"
   }
 }
