@@ -54,7 +54,15 @@ describe('the hero’s receipts', () => {
   it('has no public record for these, today — a list to close, not to grow', () => {
     expect(receipts.filter((r) => r.receipt.source === null).map((r) => r.proof.value)).toEqual([
       '430k/day',
-      '15,000+ repairs',
     ]);
+  });
+
+  it('says which figure its source does not vouch for', () => {
+    // Google's listing carries the rating and the reviews. The repair count is
+    // my own estimate, and gadjoy.in says the same of it.
+    const gadjoy = receipts.find((r) => r.proof.value === '15,000+ repairs')!.receipt;
+    expect(gadjoy.source?.href).toBe('https://maps.google.com/?cid=17988823238113087345');
+    expect(gadjoy.estimates).toEqual(['15,000+']);
+    expect(receipts.filter((r) => r.receipt.estimates.length > 0)).toHaveLength(1);
   });
 });

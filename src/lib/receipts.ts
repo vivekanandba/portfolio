@@ -23,6 +23,8 @@ export type Receipt = {
   where: { label: string; href: string };
   /** Somewhere else to check it, or null where no public record is held. */
   source: { label: string; href: string } | null;
+  /** Counted values that are my own estimate: the source does not vouch for them. */
+  estimates: readonly string[];
 };
 
 const sourceOf = (href: string) => ({ label: new URL(href).host, href });
@@ -37,21 +39,23 @@ export function resolveReceipt(ref: ReceiptRef, lookup: Lookup): Receipt {
       counts: patent.reference,
       where: { label: 'Patents, certifications & education', href: '#credentials' },
       source: patent.href ? sourceOf(patent.href) : null,
+      estimates: [],
     };
   }
   const cs = lookup.caseStudies.find((c) => c.slug === ref.caseStudy);
   if (!cs) throw new Error(`Receipt names project ${ref.caseStudy}, which has no page.`);
   const where = { label: cs.title, href: `/work/${cs.slug}/` };
-  if ('doc' in ref) {
-    const doc = cs.docs?.find((d) => d.label === ref.doc);
-    if (!doc) throw new Error(`Receipt names "${ref.doc}", which ${cs.slug} does not cite.`);
+  const cited = (label: string) => {
+    const doc = cs.docs?.find((d) => d.label === label);
+    if (!doc) throw new Error(`Receipt names "${label}", which ${cs.slug} does not cite.`);
     if (!doc.href) {
       throw new Error(
-        `Receipt names "${ref.doc}" in ${cs.slug}, a file on this site — not a public record somewhere else to check (SPEC-0006 R16).`,
+        `Receipt names "${label}" in ${cs.slug}, a file on this site — not a public record somewhere else to check (SPEC-0006 R16).`,
       );
     }
-    return { counts: doc.label, where, source: sourceOf(doc.href) };
-  }
+    return sourceOf(doc.href);
+  };
+  if ('doc' in ref) return { counts: ref.doc, where, source: cited(ref.doc), estimates: [] };
   // Metrics before results: where a project states one value in both, under
   // two labels, the receipt always reads the metric's.
   const all = [...(cs.metrics ?? []), ...(cs.results ?? [])];
@@ -60,5 +64,15 @@ export function resolveReceipt(ref: ReceiptRef, lookup: Lookup): Receipt {
     if (!m) throw new Error(`Receipt names metric ${value}, which ${cs.slug} does not state.`);
     return `${m.value} ${m.label}`;
   });
-  return { counts: counts.join(' · '), where, source: null };
+  const estimates = ref.estimates ?? [];
+  for (const e of estimates) {
+    if (!ref.metrics.includes(e))
+      throw new Error(`Receipt calls ${e} an estimate without counting it.`);
+  }
+  return {
+    counts: counts.join(' · '),
+    where,
+    source: ref.source ? cited(ref.source) : null,
+    estimates,
+  };
 }

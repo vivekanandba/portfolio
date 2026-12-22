@@ -221,6 +221,11 @@ function ProofReceipt({
             ) : (
               <span className="text-muted">No public record linked yet</span>
             )}
+            {receipt.estimates.length > 0 && (
+              <span className="text-muted mt-1 block">
+                {`${receipt.estimates.join(', ')} is my own estimate, not a tally`}
+              </span>
+            )}
           </dd>
         </div>
       </dl>

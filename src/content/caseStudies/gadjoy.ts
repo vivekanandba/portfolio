@@ -6,11 +6,11 @@ export const gadjoy: CaseStudy = {
   eyebrow: 'Project · Gadjoy Repair Services',
   title: 'Gadjoy — a chip-level repair business, built and still running',
   intro:
-    'Founded a device-repair business specialising in chip-level and board-level work — phones, laptops, tablets, desktops — and built the software that ran it. Nine years on it still operates under family (my mother, now my wife), at 4.7★ across 516 Google reviews and 15,000+ repairs — around 150 a month over nine years.',
+    'Founded a device-repair business specialising in chip-level and board-level work — phones, laptops, tablets, desktops — and built the software that ran it. Nine years on it still operates under family (my mother, now my wife), at 4.7★ across 549 Google reviews and 15,000+ repairs — around 150 a month over nine years.',
   metrics: [
     { value: '15,000+', label: 'repairs completed' },
     { value: '~150/mo', label: 'over nine years' },
-    { value: '4.7★', label: '516 Google reviews' },
+    { value: '4.7★', label: '549 Google reviews' },
     { value: '~24h', label: 'typical turnaround' },
   ],
   problem: [
@@ -40,7 +40,7 @@ export const gadjoy: CaseStudy = {
       decision:
         'Compete on transparency: free diagnosis, honest pricing, and a warranty, backed by same-/next-day turnaround.',
       tradeoff:
-        'Free diagnosis and warranties cost margin up front — they are what produced a 4.7★ reputation across 516 reviews and repeat custom.',
+        'Free diagnosis and warranties cost margin up front — they are what produced a 4.7★ reputation across 549 reviews and repeat custom.',
     },
     {
       decision:
@@ -50,7 +50,7 @@ export const gadjoy: CaseStudy = {
     },
   ],
   results: [
-    { value: '4.7★', label: 'across 516 Google reviews' },
+    { value: '4.7★', label: 'across 549 Google reviews' },
     { value: '15,000+', label: 'devices repaired' },
     { value: '80%', label: 'operational-efficiency lift from software' },
     { value: 'Still running', label: 'under family, years on' },
@@ -58,6 +58,13 @@ export const gadjoy: CaseStudy = {
   resultsNote:
     'The entrepreneurship-and-hands-on-hardware chapter of the arc — proof that the systems instinct showed up long before the software, and that things built well outlast the builder’s attention.',
   diagramId: 'gadjoy',
+  // The listing gadjoy.in links its reviews to. Rating and count read on 2026-12-22.
+  docs: [
+    {
+      label: 'Gadjoy Repair Services on Google Maps',
+      href: 'https://maps.google.com/?cid=17988823238113087345',
+    },
+  ],
   // Real intake photos from gadjoy.in. Every image was audited for customer PII
   // before publishing — the shop's own before/after cards that photograph device
   // "About" screens (customer name, serial, IMEI) are deliberately excluded.
@@ -93,5 +100,5 @@ export const gadjoy: CaseStudy = {
     },
   ],
   seoDescription:
-    'Project: founding and scaling Gadjoy Repair Services — a chip-level device-repair business (4.7★, 516 Google reviews, 15,000+ repairs, 24-hour turnaround) and the self-built ops software that ran it, still operating under family.',
+    'Project: founding and scaling Gadjoy Repair Services — a chip-level device-repair business (4.7★, 549 Google reviews, 15,000+ repairs, 24-hour turnaround) and the self-built ops software that ran it, still operating under family.',
 };

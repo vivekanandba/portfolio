@@ -88,6 +88,10 @@ describe('Hero', () => {
       within(byValue('US patent')).getByRole('link', { name: /patents\.google\.com/ }),
     ).toHaveAttribute('href', expect.stringContaining('patents.google.com'));
     expect(within(byValue('FDA-cleared')).getByText(/K213279/)).toBeInTheDocument();
+    // A source that covers one figure of two says so beside the link.
+    const gadjoy = within(byValue('15,000+ repairs'));
+    expect(gadjoy.getByRole('link', { name: /maps\.google\.com/ })).toBeInTheDocument();
+    expect(gadjoy.getByText('15,000+ is my own estimate, not a tally')).toBeInTheDocument();
     // No public record: said in those words, not hidden.
     expect(
       within(byValue('430k/day')).getByText('No public record linked yet'),

@@ -9,6 +9,7 @@ decided the section stays as it is; on 2026-11-28, shown a folded mock-up, he ag
 record now leads with what it **proved** — its year, title, proved line and project links are always on
 the page — and Saw, Bet and Cost open on a tap (SPEC-0006 R13). No record and no field is removed, the
 words are unchanged, and the cost is still one tap from the claim it qualifies.
+2026-12-22 — the wording review this record asks for is done: Vivek approved all six as they stand.
 
 ## Context
 

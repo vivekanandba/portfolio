@@ -35,7 +35,33 @@ describe('resolveReceipt', () => {
       counts: '40 kN proof load · <2 µm runout held',
       where: { label: 'The test rig', href: '/work/rig/' },
       source: null,
+      estimates: [],
     });
+  });
+
+  it('sources metrics to a document the project cites, and says which value is my own estimate', () => {
+    const ref = {
+      caseStudy: 'rig',
+      metrics: ['40 kN', '<2 µm'],
+      source: 'Type certificate TC-9',
+      estimates: ['<2 µm'],
+    };
+    expect(receiptRefSchema.parse(ref)).toEqual(ref);
+    const r = resolveReceipt(ref, lookup);
+    expect(r.source).toEqual({
+      label: 'registry.example.org',
+      href: 'https://registry.example.org/tc-9',
+    });
+    expect(r.estimates).toEqual(['<2 µm']);
+  });
+
+  it('refuses a metric source the project does not cite, a local file, and an estimate it does not count', () => {
+    const base = { caseStudy: 'rig', metrics: ['40 kN'] };
+    expect(() => resolveReceipt({ ...base, source: 'TC-10' }, lookup)).toThrow(/TC-10/);
+    expect(() => resolveReceipt({ ...base, source: 'Test report (PDF)' }, lookup)).toThrow(
+      /not a public record/,
+    );
+    expect(() => resolveReceipt({ ...base, estimates: ['<2 µm'] }, lookup)).toThrow(/<2 µm/);
   });
 
   it('counts a document the project cites, and links it as the source', () => {
@@ -43,6 +69,7 @@ describe('resolveReceipt', () => {
       counts: 'Type certificate TC-9',
       where: { label: 'The test rig', href: '/work/rig/' },
       source: { label: 'registry.example.org', href: 'https://registry.example.org/tc-9' },
+      estimates: [],
     });
   });
 
@@ -57,6 +84,7 @@ describe('resolveReceipt', () => {
       counts: 'US123B2 · granted 2024',
       where: { label: 'Patents, certifications & education', href: '#credentials' },
       source: { label: 'patents.example.org', href: 'https://patents.example.org/US123B2' },
+      estimates: [],
     });
   });
 

@@ -6,8 +6,8 @@ import type { TurningPoint } from './schema';
  * must stay consistent with the project pages it links; the linkage and the
  * presence of a real `cost` are test-enforced.
  *
- * DRAFTED FROM THE RECORD, PENDING VIVEK'S WORDING REVIEW (ADR-0011): the facts
- * are the site's own; the framing of intent is interpretive.
+ * Drafted from the record; Vivek approved the wording as it stands on
+ * 2026-12-22 (ADR-0011). A change to a line needs their review again.
  */
 export const turningPoints: TurningPoint[] = [
   {
@@ -23,7 +23,7 @@ export const turningPoints: TurningPoint[] = [
   },
   {
     // Vivek's note of 2026-09-13 is the source; the MD's recommendation and the ENTI
-    // org chart corroborate the span and the seat. Pending Vivek's wording review.
+    // org chart corroborate the span and the seat.
     year: 2013,
     title: 'The whole product, or none of it',
     saw: 'At Safran I would have owned one bracket of one aircraft for years. At Legend Technologies — a medium-scale aerospace tooling house in Bangalore — one engineer could carry a product from the bid to the handover, and the company was willing to let me.',
@@ -40,7 +40,7 @@ export const turningPoints: TurningPoint[] = [
     saw: 'Nearly four years into carrying products bid-to-handover at Legend, I could see that the engineers around me designed hardware they had never repaired — and repair is where a design confesses what it really is.',
     bet: 'Found a chip-level repair business on the side, and build it to run without me.',
     cost: 'Nights and weekends for nine years, and accepting that a business only counts if it survives without its founder.',
-    proved: '15,000+ repairs at 4.7★ across 516 reviews — still operating today, run by my family.',
+    proved: '15,000+ repairs at 4.7★ across 549 reviews — still operating today, run by my family.',
     domain: 'entrepreneurial',
     projects: ['gadjoy'],
   },

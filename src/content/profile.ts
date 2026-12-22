@@ -44,7 +44,12 @@ export const profile: Profile = {
     {
       value: '15,000+ repairs',
       label: '4.7★ · my own business',
-      receipt: { caseStudy: 'gadjoy', metrics: ['15,000+', '4.7★'] },
+      receipt: {
+        caseStudy: 'gadjoy',
+        metrics: ['15,000+', '4.7★'],
+        source: 'Gadjoy Repair Services on Google Maps',
+        estimates: ['15,000+'],
+      },
     },
   ],
   arc: [

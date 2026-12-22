@@ -27,7 +27,7 @@ export function GadjoyDiagram() {
       <DiagramNote
         x={360}
         y={52}
-        text="15,000+ repairs · ~150 a month over nine years · 4.7★ (516 reviews)"
+        text="15,000+ repairs · ~150 a month over nine years · 4.7★ (549 reviews)"
       />
 
       <DiagramBox

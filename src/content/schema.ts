@@ -56,7 +56,14 @@ export type Discipline = z.infer<typeof disciplineSchema>;
 // Strict: a reference mixing two kinds is refused, never parsed as the first
 // that fits with the rest dropped (found in review of #121).
 export const receiptRefSchema = z.union([
-  z.strictObject({ caseStudy: z.string().min(1), metrics: z.array(z.string().min(1)).min(1) }),
+  z.strictObject({
+    caseStudy: z.string().min(1),
+    metrics: z.array(z.string().min(1)).min(1),
+    // A document the project cites, by label, where these can be checked.
+    source: z.string().min(1).optional(),
+    // Which of the metrics are my own estimate, so the source does not vouch for them.
+    estimates: z.array(z.string().min(1)).min(1).optional(),
+  }),
   z.strictObject({ caseStudy: z.string().min(1), doc: z.string().min(1) }),
   z.strictObject({ patent: z.string().min(1) }),
 ]);
