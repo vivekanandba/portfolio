@@ -1,10 +1,9 @@
 # Resume sources
 
-| File                                | Role                                                                                                                       |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `VIVEKANANDB-RESUME-MASTER-v2.docx` | **Fact source** (SPEC §2). Long-form master; project pages may carry detail from it that the served PDF omits.             |
-| `VIVEKANANDB-RESUME-MASTER.docx`    | Earlier master, kept for history.                                                                                          |
-| `Vivekanandb-Resume-v15.pdf`        | **The served resume** — byte-identical to `public/Vivekanandb-Resume.pdf` (test-checked). No site claim may contradict it. |
+| File                         | Role                                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Master resume                | **Fact source** (SPEC §2). Kept privately, because it holds personal contact details.                                      |
+| `Vivekanandb-Resume-v15.pdf` | **The served resume** — byte-identical to `public/Vivekanandb-Resume.pdf` (test-checked). No site claim may contradict it. |
 
 sha256 of `Vivekanandb-Resume-v15.pdf` (and of the served copy):
 `bc95804134abffae3ed4c18a3f39f202f3867eac7b3c20583fd7ef1cbfdb5327`

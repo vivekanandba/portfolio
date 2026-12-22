@@ -157,13 +157,8 @@ describe.each(DECKS)('deck %s', (deck) => {
 });
 
 describe('source/resume', () => {
-  it('holds the master resume sources and the v15 PDF, and pins v15 to the served copy', () => {
-    for (const f of [
-      'VIVEKANANDB-RESUME-MASTER.docx',
-      'VIVEKANANDB-RESUME-MASTER-v2.docx',
-      'Vivekanandb-Resume-v15.pdf',
-      'README.md',
-    ]) {
+  it('holds the v15 PDF, and pins v15 to the served copy', () => {
+    for (const f of ['Vivekanandb-Resume-v15.pdf', 'README.md']) {
       expect(existsSync(join(ROOT, 'resume', f)), `source/resume/${f} missing`).toBe(true);
     }
     const served = sha256('public/Vivekanandb-Resume.pdf');

@@ -119,7 +119,7 @@ engineering audience. Internal identifiers (`caseStudySchema`, `src/content/case
 
 ### Source policy (three-tier)
 
-The **master resume** (`source/resume/VIVEKANANDB-RESUME-MASTER-v2.docx`) is the fact source; the
+The **master resume** (kept privately, not in this repository) is the fact source; the
 **served resume v15 PDF is the floor** — no site claim may _contradict_ it, though project pages may
 carry curated master-resume detail v15 omits. Landing cards stay modest: ≤3 metrics, summary-level
 claims. Tracked-changes conflicts resolve toward the v15-consistent value. Any metric absent from v15
