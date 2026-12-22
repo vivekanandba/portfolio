@@ -32,16 +32,16 @@ test('landing page renders all sections', async ({ page }) => {
   ).toBeAttached();
 });
 
-test('resume PDF link resolves under the base path', async ({ page, baseURL }) => {
-  await page.goto('');
-  const resume = page.getByRole('link', { name: 'Resume', exact: true });
-  const href = await resume.getAttribute('href');
-  expect(href).toContain('Vivekanandb-Resume.pdf');
-
-  // The PDF must actually be served (real file, not an index.html fallback).
-  const res = await page.request.get(new URL(href!, baseURL).toString());
-  expect(res.status()).toBe(200);
-  expect(res.headers()['content-type']).toContain('pdf');
+// The resume is withdrawn until it is corrected (SPEC-0010 R14). When one is named
+// again, this becomes: the link resolves under the base path and serves a real PDF.
+test('no page offers a resume, and the withdrawn file is not served', async ({ page }) => {
+  for (const path of ['', 'work/gadjoy/', 'no-such-page/']) {
+    await page.goto(path);
+    await expect(page.getByRole('navigation', { name: /primary/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /resume/i })).toHaveCount(0);
+  }
+  const res = await page.request.get('Vivekanandb-Resume.pdf');
+  expect(res.status()).toBe(404);
 });
 
 test('every page names a social card, under the base path, that is a real PNG', async ({

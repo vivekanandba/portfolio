@@ -34,7 +34,7 @@ delight work amends first.
   (SPEC-0003).
 - **R8.** The 404 page renders, is accessible, and is served by GitHub Pages for any unknown path.
   It is a page of the site, not a dead end: it carries the navigation bar, a line in my voice, the
-  few places people actually want — the projects, the writing, the recommendations, the resume — and
+  few places people actually want — the projects, the writing, the recommendations, and the resume where one is published — and
   a way to open the palette.
 - **R9.** The site has a mark, served at every size a browser asks for: a 32px `icon.png`, a 180px
   `apple-icon.png`, and a multi-size `favicon.ico` for the `/favicon.ico` request browsers make

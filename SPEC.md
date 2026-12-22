@@ -70,7 +70,7 @@ principle — plus a project page per body of work. Canonical landing page for V
 
 **Success = a first-time visitor can, within ~20 seconds, state:** who he is, the rare
 Aerospace → Electronics → Medical Robotics → AI-Native arc, 2–3 quantified achievements, and how to
-get in touch or download the resume.
+get in touch.
 
 ### Driving standard: every claim must be checkable
 
@@ -86,7 +86,7 @@ live civic site. Prefer a smaller verifiable claim to a larger asserted one. Sup
 - One responsive landing page with anchor-nav sections, **a project page for every project (29)** at
   `/work/<slug>/`, a `/work/` index grouped by org, and a `/recommendations/` page.
 - Content governed by the **two-tier source policy** (below).
-- Downloadable resume PDF.
+- Downloadable resume PDF, whenever a corrected one exists; v15 was withdrawn on 2026-12-22 (SPEC-0010 R14).
 - SEO + social share (OpenGraph/Twitter, per-project OG images) + JSON-LD `Person`.
 - Accessible (WCAG AA target) and fast (static export, near-zero runtime JS).
 - **Dark mode** (CSS-variable palette + `data-theme` toggle, pre-paint script).
@@ -99,7 +99,8 @@ live civic site. Prefer a smaller verifiable claim to a larger asserted one. Sup
   enhancement — the site remains fully functional without JavaScript.
 - **Source material** (ADR-0013): a `source/` tree holding the redacted transcripts and screened media
   of Vivek's own capability decks, the resume sources, and Vivek's dated notes — the checkable
-  origin of the 2013–2018 claims. Originals are GitHub Release assets, never git objects.
+  origin of the 2013–2018 claims. Originals are GitHub Release assets in a
+  private archive, never git objects.
 - **Era archive** (ADR-0016): `/archive/<era>/` — every catalogued item from an era's source material
   as a card with a tri-state date (`known` · `unknown` · `requested`), a role tag from the closed
   vocabulary, its deck + slide sources and, where one exists, a link to the project page; every slide
@@ -120,7 +121,8 @@ engineering audience. Internal identifiers (`caseStudySchema`, `src/content/case
 ### Source policy (three-tier)
 
 The **master resume** (kept privately, not in this repository) is the fact source; the
-**served resume v15 PDF is the floor** — no site claim may _contradict_ it, though project pages may
+**resume v15 is the floor** — withdrawn from the site on 2026-12-22 for three figures no record
+supports, which are the exception; otherwise no site claim may _contradict_ it, though project pages may
 carry curated master-resume detail v15 omits. Landing cards stay modest: ≤3 metrics, summary-level
 claims. Tracked-changes conflicts resolve toward the v15-consistent value. Any metric absent from v15
 ships only after Vivek's explicit approval — such approvals are recorded in the content-file comment.
@@ -159,7 +161,7 @@ with a visible _my account only_ marker; a claim corroborated by a third-party r
 | 8   | **Credibility**               | Verifiable credentials     | Granted patent, publications, achievements · education · **34 certifications** (disclosed, each linked) · **6 languages**                                                                         |
 | 8b  | **Now**                       | Current AI/ML pulse        | Dated "exploring now" — newest certifications surfaced automatically + hand-written line                                                                                                          |
 | 8c  | **Writing**                   | Learnings in my own words  | Latest 3 posts — kind · work date · written date · title · summary — linking `/writing/` (ADR-0017, ADR-0018)                                                                                     |
-| 9   | **Contact / Footer**          | Conversion                 | Email, LinkedIn, GitHub, resume · build-time "Last updated"                                                                                                                                       |
+| 9   | **Contact / Footer**          | Conversion                 | Email, LinkedIn, GitHub · build-time "Last updated"                                                                                                                                               |
 
 ## 4. Hero story-proofs
 
@@ -366,7 +368,7 @@ status, a date, index linkage, and a superseded record naming an existing replac
 - [ ] All sections render from `src/content` (test-verified).
 - [ ] Every content file passes its Zod schema; invalid data fails loudly.
 - [ ] `npm run build` emits a static `out/` with the correct `/portfolio` base path.
-- [ ] Resume PDF downloads.
+- [ ] A published resume PDF downloads; with none published, no page offers one.
 - [ ] Zero jest-axe violations, including disclosed (`hidden`) content.
 - [ ] Playwright passes on mobile + desktop.
 - [ ] `quality:check` clean; `test:coverage` meets floors.

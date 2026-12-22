@@ -334,12 +334,11 @@ describe('the owner’s name in the navigation bars', () => {
  * The classes are the cheap pin; `tests/e2e/nav.spec.ts` measures the bar.
  */
 describe('the subpage bar on a phone', () => {
-  it('keeps the way back and the resume, and folds the Writing link away below sm', () => {
+  it('keeps the way back, and folds the Writing link away below sm', () => {
     render(<CaseStudyNav />);
     const writing = screen.getByRole('link', { name: 'Writing' });
     expect(writing.className.split(' ')).toEqual(expect.arrayContaining(['hidden', 'sm:inline']));
     expect(screen.getByRole('link', { name: 'All projects' }).className).not.toMatch(/\bhidden\b/);
-    expect(screen.getByRole('link', { name: 'Resume' }).className).not.toMatch(/\bhidden\b/);
   });
 });
 

@@ -32,7 +32,7 @@ npm run test:e2e        # playwright: builds with BASE_PATH=/portfolio, stages u
 Notes:
 
 - Project `id`s must be unique and at least three projects must be `featured` — enforced by `tests/content.test.ts`.
-- To update the resume, replace `public/Vivekanandb-Resume.pdf` (filename is referenced via `profile.resumeFile`) and the copy under `source/resume/` — a test checks the two are byte-identical.
+- No resume is published at the moment. `source/resume/README.md` says how to add one: the file, its sha256, and `profile.resumeFile`.
 - SEO/OpenGraph metadata lives in `src/lib/seo.ts`.
 
 ## Design tokens

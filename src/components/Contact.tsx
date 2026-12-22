@@ -1,6 +1,6 @@
-import { asset } from '@/lib/asset';
 import { profile } from '@/content';
 import { readPulse, type Pulse } from '@/lib/pulse';
+import { ResumeLink } from './ResumeLink';
 
 const REPO = 'https://github.com/vivekanandba/portfolio';
 
@@ -39,12 +39,9 @@ export function Contact({ pulse = readPulse() }: { pulse?: Pulse }) {
               {link.label} ↗
             </a>
           ))}
-          <a
-            href={asset(profile.resumeFile)}
-            className="text-muted hover:text-ink text-sm font-medium no-underline"
-          >
+          <ResumeLink className="text-muted hover:text-ink text-sm font-medium no-underline">
             Resume (PDF) ↗
-          </a>
+          </ResumeLink>
         </div>
 
         {/* The page closes with a sentence, not a copyright notice (SPEC-0010 R9). */}

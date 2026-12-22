@@ -36,10 +36,6 @@ describe('Hero', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/production AI/i);
     expect(screen.getByText(profile.name)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /view work/i })).toHaveAttribute('href', '#work');
-    expect(screen.getByRole('link', { name: /download resume/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining(profile.resumeFile),
-    );
   });
 
   it('shows the domain-arc badge instead of availability copy', () => {
@@ -387,15 +383,11 @@ describe('Credentials', () => {
 });
 
 describe('Contact', () => {
-  it('exposes a mailto link and resume download', () => {
+  it('exposes a mailto link', () => {
     render(<Contact />);
     expect(screen.getByRole('link', { name: profile.email })).toHaveAttribute(
       'href',
       `mailto:${profile.email}`,
-    );
-    expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute(
-      'href',
-      expect.stringContaining(profile.resumeFile),
     );
   });
 

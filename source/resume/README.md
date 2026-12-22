@@ -1,12 +1,20 @@
 # Resume sources
 
-| File                         | Role                                                                                                                       |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Master resume                | **Fact source** (SPEC §2). Kept privately, because it holds personal contact details.                                      |
-| `Vivekanandb-Resume-v15.pdf` | **The served resume** — byte-identical to `public/Vivekanandb-Resume.pdf` (test-checked). No site claim may contradict it. |
+The master resume is the **fact source** (SPEC §2). I keep it privately, because it holds personal
+contact details.
 
-sha256 of `Vivekanandb-Resume-v15.pdf` (and of the served copy):
-`bc95804134abffae3ed4c18a3f39f202f3867eac7b3c20583fd7ef1cbfdb5327`
+**No resume is published.** The site served v15 (sha256
+`bc95804134abffae3ed4c18a3f39f202f3867eac7b3c20583fd7ef1cbfdb5327`) until 2026-12-22. I withdrew it
+because it states three figures no record supports, which the site had already retired (SPEC-0010
+R13).
+
+## Publishing a corrected one
+
+1. Read it against `tests/contract/retired-claims.test.ts` and the table below. No test reads inside
+   a PDF, so this step is a person's.
+2. Add the file to `public/`, and write its sha256 here.
+3. Name the file in `src/content/profile.ts` as `resumeFile`. Every link returns with it.
+4. Update the resume test in `tests/e2e/smoke.spec.ts` and the pixel baselines.
 
 ## Known discrepancies (recorded, not silently reconciled — CON-DATA-003)
 

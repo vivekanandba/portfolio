@@ -8,7 +8,7 @@ resolves, every file ≤ 2 MiB, originals pinned to a release by sha256, my note
 | Folder       | What it holds                                                                                                                           |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `decks/`     | Redacted transcripts + screened images of the two capability decks I authored at Legend Technologies / ENTI Innovations.                |
-| `resume/`    | The master resume (the fact source) and the served v15 PDF's provenance.                                                                |
+| `resume/`    | Where the master resume (the fact source) is kept, how to publish a resume, and where my records disagree.                              |
 | `my-notes/`  | Dated statements in my own words, verbatim with light punctuation — citable, and labelled _my account only_ on the site.                |
 | `records/`   | Intake tables I fill in: every undated item and unstated role from the Legend years, and every ISRO launch of my five years there.      |
 | `my-photos/` | My own photographs, one folder per records item, each with a `manifest.json` (file, item, month, caption); screened before publication. |
@@ -29,7 +29,7 @@ none. That is the whole point of keeping the two apart.
 
 ## Originals
 
-The `.pptx` files are GitHub Release assets, not git objects — GitHub refuses files over 100 MB and this
+The `.pptx` files are GitHub Release assets in my private archive, not git objects — GitHub refuses files over 100 MB and this
 repository's hygiene gate refuses anything over 2 MiB. Each deck README names the release tag and the
 sha256 of its original. `/*.pptx` is gitignored so an original in the working directory can never be
 staged by accident.

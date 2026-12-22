@@ -2,6 +2,9 @@
 
 **Status:** Accepted
 **Date:** 2026-09-13 **Shipped in:** #43
+**Amended:** 2026-12-22 — the release holding the originals is now in a private archive, so no page
+links it. The originals carry the third-party names the transcripts withhold; the transcripts, screened
+media and sha256 pins stay public. The served resume PDF is withdrawn as well (SPEC-0010 R14).
 **Amended:** 2026-09-14 — a fourth kind of source: `source/papers/` holds my published papers, each
 with its provenance, a transcript of the substance and the sha256 of the PDF the site serves from
 `public/papers/`. A published, peer-reviewed paper outranks a capability deck for the same fact, so

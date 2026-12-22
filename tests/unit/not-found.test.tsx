@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import NotFound from '@/app/not-found';
-import { profile } from '@/content';
 import { PALETTE_EVENT } from '@/lib/palette';
 
 /** The 404 is a page of the site, not a dead end (SPEC-0004 R8). */
@@ -22,7 +21,6 @@ describe('the 404 page', () => {
         `a link matching ${want}`,
       ).toBe(true);
     }
-    expect(hrefs.some((h) => h.includes(profile.resumeFile))).toBe(true);
   });
 
   it('offers the palette, through the one event that opens it', () => {
