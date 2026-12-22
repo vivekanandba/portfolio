@@ -46,6 +46,10 @@ describe('detecting glyphs a card cannot render', () => {
     expect(UNSAFE_FOR_CARD.test('$')).toBe(false);
   });
 
+  it('catches the star, which the Next 16 card font does not have', () => {
+    expect(unsafeGlyphs('4.7★')).toEqual(['★']);
+  });
+
   it('finds nothing to complain about once the text is sanitised', () => {
     expect(unsafeGlyphs(sanitizeForCard('₹7,500, ≈0.96, 12×3, A → B'))).toEqual([]);
   });

@@ -40,7 +40,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    // Next 16 no longer suspends the page's smooth scrolling while it changes
+    // route; this attribute asks it to, so a new page opens at its top.
+    <html
+      lang="en"
+      className={`${inter.variable} ${fraunces.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <head>
         {/* GitHub Pages cannot set response headers, so the policy ships in the
             document. React 19 hoists these into <head>. What a meta policy

@@ -115,6 +115,31 @@ describe('Nav theme toggle', () => {
     expect(screen.getByRole('button', { name: /switch to light theme/i })).toBeInTheDocument();
   });
 
+  it('follows the OS when it changes while the page is open', () => {
+    let dark = false;
+    const listeners = new Set<() => void>();
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      () =>
+        ({
+          get matches() {
+            return dark;
+          },
+          addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+          removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+        }) as unknown as MediaQueryList,
+    );
+
+    const { unmount } = render(<Nav />);
+    expect(screen.getByRole('button', { name: /switch to dark theme/i })).toBeInTheDocument();
+
+    dark = true;
+    act(() => listeners.forEach((notify) => notify()));
+    expect(screen.getByRole('button', { name: /switch to light theme/i })).toBeInTheDocument();
+
+    unmount();
+    expect(listeners.size).toBe(0);
+  });
+
   it('still switches the theme when localStorage refuses to persist it', () => {
     // Private mode: setItem throws. The page must still change appearance.
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {

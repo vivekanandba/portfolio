@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { asset } from '@/lib/asset';
 import { profile } from '@/content';
 import { openPalette } from '@/lib/palette';
@@ -18,22 +18,35 @@ const LINKS = [
 
 type Theme = 'light' | 'dark';
 
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/** The theme on screen: the visitor's choice if there is one, else the OS's. */
+function themeOnScreen(): Theme {
+  const chosen = document.documentElement.dataset.theme as Theme | undefined;
+  return chosen ?? (window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light');
+}
+
+/** Both things that change it: the data-theme override and the OS setting. */
+function onThemeChange(notify: () => void) {
+  const os = window.matchMedia(DARK_QUERY);
+  os.addEventListener('change', notify);
+  const override = new MutationObserver(notify);
+  override.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  return () => {
+    os.removeEventListener('change', notify);
+    override.disconnect();
+  };
+}
+
 /** Manual light/dark toggle. Layers a data-theme override on top of the OS
  *  default (see globals.css); the pre-paint script in layout.tsx applies any
  *  saved choice before render, so this only reflects and flips it. */
 function ThemeToggle() {
-  // null until mounted so server and first client render agree (no hydration
-  // mismatch); the real value is read from the DOM/OS in the effect below.
-  const [theme, setTheme] = useState<Theme | null>(null);
+  // null while server-rendering and hydrating, so both renders agree (no
+  // hydration mismatch); the real value is read from the DOM/OS after that.
+  const theme = useSyncExternalStore<Theme | null>(onThemeChange, themeOnScreen, () => null);
   // Counts toggles so the icon's entrance plays on a press, never on page load.
   const [presses, setPresses] = useState(0);
-
-  useEffect(() => {
-    const chosen = document.documentElement.dataset.theme as Theme | undefined;
-    setTheme(
-      chosen ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
-    );
-  }, []);
 
   const toggle = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
@@ -43,7 +56,6 @@ function ThemeToggle() {
     } catch {
       /* private mode / storage disabled — the choice just won't persist */
     }
-    setTheme(next);
     setPresses((n) => n + 1);
   };
 

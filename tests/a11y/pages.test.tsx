@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it } from 'vitest';
 import type { ReactElement } from 'react';
 import { render, fireEvent, screen } from '@testing-library/react';
 import { expectNoViolations } from '../fixtures/axe';

@@ -31,9 +31,11 @@ export function sanitizeForCard(text: string): string {
 /**
  * Glyphs known to break a card. `₹` proves the whole currency block
  * (U+20A0–U+20BF) is unsupported, so a euro or yen would fail the same way and
- * is caught before anyone ships one.
+ * is caught before anyone ships one. `★` left with Next 16, whose bundled font
+ * is Geist; it was read from that font's character map, as was the rest of the
+ * site's typography, which Geist has.
  */
-export const UNSAFE_FOR_CARD = /[₠-₿≈]/;
+export const UNSAFE_FOR_CARD = /[₠-₿≈★]/;
 
 /** Every unrenderable character in a string, for a test that names them. */
 export function unsafeGlyphs(text: string): string[] {

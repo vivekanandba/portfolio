@@ -7,12 +7,5 @@
     "advisory, so the list cannot outlive what it excuses. Re-read `reason` when the",
     "advisory changes — the package name staying the same does not mean the same bug."
   ],
-  "allowed": [
-    {
-      "advisory": "postcss",
-      "tree": "production",
-      "reason": "XSS via an unescaped </style> in CSS stringify output. postcss runs at build time over this repo's own Tailwind sources; it never sees third-party or user input, and it is not in the shipped bundle.",
-      "reviewed": "2026-09-20"
-    }
-  ]
+  "allowed": []
 }

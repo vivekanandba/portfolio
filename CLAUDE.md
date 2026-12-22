@@ -11,7 +11,7 @@
 
 ## What this is
 
-Typography-only personal portfolio. Next.js 15 + React 19 + TypeScript (strict) + Tailwind, statically exported.
+Typography-only personal portfolio. Next.js 16 + React 19 + TypeScript (strict) + Tailwind, statically exported.
 
 ## Commands
 

@@ -73,6 +73,8 @@ describe('the root layout', () => {
     expect(root.getAttribute('lang')).toBe('en');
     expect(root.className).toContain('--font-sans');
     expect(root.className).toContain('--font-display');
+    // Next 16 only pauses smooth scrolling across a route change if told to.
+    expect(root.getAttribute('data-scroll-behavior')).toBe('smooth');
     expect(doc.querySelector('[data-testid="child"]')?.textContent).toBe('page content');
   });
 

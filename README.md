@@ -1,6 +1,6 @@
 # Portfolio — Vivekanand Balakrishnan
 
-Typography-only personal portfolio. Next.js 15 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS, statically exported (`output: 'export'`) and deployed to GitHub Pages at <https://vivekanandba.github.io/portfolio/>.
+Typography-only personal portfolio. Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS, statically exported (`output: 'export'`) and deployed to GitHub Pages at <https://vivekanandba.github.io/portfolio/>.
 
 Content is **typed data, not markup**: everything rendered on the page lives in `src/content/*.ts` and is validated by Zod schemas at import time, so a malformed entry fails the build instead of silently breaking the UI. The full design/architecture contract is in [SPEC.md](./SPEC.md).
 

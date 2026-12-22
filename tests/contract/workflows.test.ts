@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { load } from 'js-yaml';
+import { parse as parseYaml } from 'yaml';
 import { satisfies, subset } from 'semver';
 
 /**
@@ -164,7 +164,7 @@ type Job = {
 type Workflow = { jobs: Record<string, Job> };
 
 describe('the workflows are ones Actions will start', () => {
-  const parsed = workflows.map(([name, text]) => [name, load(text) as Workflow] as const);
+  const parsed = workflows.map(([name, text]) => [name, parseYaml(text) as Workflow] as const);
 
   it.each(parsed.map(([name]) => name))('%s: every step is exactly one of uses or run', (name) => {
     const wf = parsed.find(([n]) => n === name)![1];
