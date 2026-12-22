@@ -17,7 +17,7 @@ export const tours: Tour[] = [
       },
       { target: '#recommendations', note: 'What managers, a CEO and co-inventors say.' },
       { target: '#credentials', note: 'Granted patent, 34 linked certifications.' },
-      { target: '#contact', note: 'The resume, and how to reach me.' },
+      { target: '#contact', note: 'How to reach me.' },
     ],
   },
   {

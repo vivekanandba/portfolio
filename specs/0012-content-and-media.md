@@ -39,6 +39,8 @@ else's information, is a harm to a person who never agreed to be on this site.
   noise, and it is guarded against by pattern.
 - **R10.** Contradictions between sources are recorded, not silently reconciled.
 - **R11.** A file another repository generates into this one, such as `resume/master.md` from resumefit's publisher, is not reformatted here. It is Prettier-ignored like the PDF and DOCX beside it, so the producer's output and this repo's formatter cannot disagree.
+- **R12.** The original decks are not linked from any page. Their release is in a private archive, and they
+  carry names R5 withholds; pages link the redacted transcripts instead.
 
 ## Verification
 
@@ -64,6 +66,7 @@ human looked. The looking is a step in the process, and the record of it is the 
 
 | Date       | Change                                                                                                                                                                                                                                                                     | Covered by                                                       |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 2026-12-22 | R12 added. The repository was replaced and the old one made private, so the Legend page's link to the original decks answered 404.                                                                                                                                         | `tests/contract/source.test.ts`                                  |
 | 2026-11-14 | R11 added. Resume PR #34 (v15.0.2, opened 2026-08-04 by resumefit's publisher) failed this repo's quality gate on `resume/master.md` until it was closed. The generated Markdown is now Prettier-ignored, and the test asks Prettier itself. It was red before the change. | `tests/contract/generated-files.test.ts`                         |
 | 2026-10-10 | R3 extended: a `commons-` prefix for openly licensed context photographs, credit naming author and licence, provenance in `source/commons/`.                                                                                                                               | `tests/contract/content.test.ts`, `tests/contract/strip.test.ts` |
 | 2026-09-20 | Written with R1–R10, gathering ADR-0006, -0007, -0008 and -0013 with the disclaimer-language guard added in #60.                                                                                                                                                           | `tests/contract/content.test.ts`                                 |

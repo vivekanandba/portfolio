@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { profile } from '@/content';
 
 /**
  * Source material in Vivek's own hand (ADR-0013). These checks keep the `source/`
@@ -157,13 +158,30 @@ describe.each(DECKS)('deck %s', (deck) => {
 });
 
 describe('source/resume', () => {
-  it('holds the v15 PDF, and pins v15 to the served copy', () => {
-    for (const f of ['Vivekanandb-Resume-v15.pdf', 'README.md']) {
-      expect(existsSync(join(ROOT, 'resume', f)), `source/resume/${f} missing`).toBe(true);
-    }
-    const served = sha256('public/Vivekanandb-Resume.pdf');
-    expect(sha256(join(ROOT, 'resume', 'Vivekanandb-Resume-v15.pdf'))).toBe(served);
-    expect(readFileSync(join(ROOT, 'resume', 'README.md'), 'utf8')).toContain(served);
+  // SPEC-0010 R14. A PDF nobody links is still published, so with no resume
+  // named there must be no file; with one named, its hash is written down, so
+  // replacing it is a reviewed edit rather than a silent swap.
+  it('publishes exactly the resume the profile names, pinned by hash, or none', () => {
+    const readme = readFileSync(join(ROOT, 'resume', 'README.md'), 'utf8');
+    const pdfs = [...walk('public'), ...walk(join(ROOT, 'resume'))].filter((p) =>
+      /(resume|résumé|\bcv\b)[^/]*\.(pdf|docx?)$/i.test(p),
+    );
+    const named = profile.resumeFile ? [join('public', profile.resumeFile)] : [];
+    expect(pdfs).toEqual(named);
+    for (const p of named) expect(readme).toContain(sha256(p));
+  });
+});
+
+describe('deck originals', () => {
+  // The release holding them is in a private archive since 2026-12-22, and they
+  // carry third-party names, so a link to it is a dead end for every visitor.
+  it('no page links a release of this repository', () => {
+    const hits = walk('src').filter((p) =>
+      /vivekanandba\/portfolio(-archive)?\/releases|vivekanandba\/portfolio-archive/.test(
+        readFileSync(p, 'utf8'),
+      ),
+    );
+    expect(hits).toEqual([]);
   });
 });
 

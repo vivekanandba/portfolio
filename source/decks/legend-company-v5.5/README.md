@@ -1,14 +1,14 @@
 # Legend Technologies — company capability deck v5.5
 
-|                   |                                                                                                                                           |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Author            | Vivekanand B (at Legend Technologies (India) Pvt. Ltd.)                                                                                   |
-| Presented to      | Kinetix Engineering Pvt. Ltd.                                                                                                             |
-| Date (by content) | 2017–2018 — the deck shows Aero India 2017 and FY2016–17 figures; the intro text ("fourteen years") was written earlier and never updated |
-| Slides            | 99                                                                                                                                        |
-| Original          | GitHub Release **`source-decks-2026-09`**, asset `Legend.Company.-.V5.5.pptx` (GitHub replaces spaces with dots), 28,169,926 bytes        |
-| sha256            | `0a83f9e215367fa9fefb9ddb03d539efb021d0279a7f2ee9eae9565a72effdba`                                                                        |
-| Extracted with    | `scripts/deck-extract.py` + `scripts/deck-rules/legend-company-v5.5.json` (reproducible; see below)                                       |
+|                   |                                                                                                                                                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Author            | Vivekanand B (at Legend Technologies (India) Pvt. Ltd.)                                                                                                                                                                       |
+| Presented to      | Kinetix Engineering Pvt. Ltd.                                                                                                                                                                                                 |
+| Date (by content) | 2017–2018 — the deck shows Aero India 2017 and FY2016–17 figures; the intro text ("fourteen years") was written earlier and never updated                                                                                     |
+| Slides            | 99                                                                                                                                                                                                                            |
+| Original          | GitHub Release **`source-decks-2026-09`** in my private archive (not public since 2026-12-22: the originals carry third-party names), asset `Legend.Company.-.V5.5.pptx` (GitHub replaces spaces with dots), 28,169,926 bytes |
+| sha256            | `0a83f9e215367fa9fefb9ddb03d539efb021d0279a7f2ee9eae9565a72effdba`                                                                                                                                                            |
+| Extracted with    | `scripts/deck-extract.py` + `scripts/deck-rules/legend-company-v5.5.json` (reproducible; see below)                                                                                                                           |
 
 The deck carries the company's own "confidential" footers. I authored it, presented it to clients and posted it
 publicly, and I have directed its use here. Third-party **personal** data is redacted
@@ -69,4 +69,4 @@ python3 scripts/deck-extract.py --pptx "Legend Company - V5.5.pptx" \
   --rules scripts/deck-rules/legend-company-v5.5.json --out source/decks/legend-company-v5.5 --verify
 ```
 
-Requires Python 3 with Pillow and the original from the release (`gh release download source-decks-2026-09`).
+Requires Python 3 with Pillow and the original, which I keep in a private archive (release `source-decks-2026-09`).

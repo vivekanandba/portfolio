@@ -1,18 +1,18 @@
 import Link from 'next/link';
-import { asset } from '@/lib/asset';
 import { profile } from '@/content';
+import { ResumeLink } from './ResumeLink';
 
 /**
  * Slim header for case-study subpages. The landing Nav is anchor-based
  * (IntersectionObserver over #sections), which is meaningless here — this
- * variant just offers the way back and the resume.
+ * variant just offers the way back and, where one is published, the resume.
  */
 export function CaseStudyNav() {
   return (
     <header className="border-hairline bg-paper/80 sticky top-0 z-50 border-b backdrop-blur-sm">
       <nav
         aria-label="Primary"
-        className="max-w-shell mx-auto flex items-center justify-between px-6 py-4"
+        className="max-w-shell mx-auto flex min-h-16 items-center justify-between px-6 py-4"
       >
         <Link href="/" className="text-ink text-sm font-semibold tracking-tight no-underline">
           {/* On a phone the surname wrapped onto a second line beside a wrapped
@@ -36,12 +36,9 @@ export function CaseStudyNav() {
           >
             Writing
           </Link>
-          <a
-            href={asset(profile.resumeFile)}
-            className="bg-ink text-paper rounded-full px-4 py-1.5 text-sm font-medium no-underline transition-opacity hover:opacity-90"
-          >
+          <ResumeLink className="bg-ink text-paper rounded-full px-4 py-1.5 text-sm font-medium no-underline transition-opacity hover:opacity-90">
             Resume
-          </a>
+          </ResumeLink>
         </div>
       </nav>
     </header>

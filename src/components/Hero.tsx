@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { asset } from '@/lib/asset';
 import { caseStudies, patents, profile } from '@/content';
 import { resolveReceipt, type Receipt } from '@/lib/receipts';
 import { Icon } from './Icon';
 import { OrgConstellation } from './OrgConstellation';
 import { TourButtons } from './Tours';
+import { ResumeLink } from './ResumeLink';
 
 // The five fields the work spans (rail folded into aerospace/defence so the
 // entrepreneurship chapter earns its own slot). Enumerated in the panel so the
@@ -75,12 +75,9 @@ export function Hero() {
             >
               View Work
             </a>
-            <a
-              href={asset(profile.resumeFile)}
-              className="border-ink text-ink hover:bg-ink hover:text-paper rounded-full border px-6 py-3 text-sm font-medium no-underline transition-colors"
-            >
+            <ResumeLink className="border-ink text-ink hover:bg-ink hover:text-paper rounded-full border px-6 py-3 text-sm font-medium no-underline transition-colors">
               Download Resume
-            </a>
+            </ResumeLink>
             {profile.links.map((link) => (
               <a
                 key={link.label}

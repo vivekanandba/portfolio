@@ -49,6 +49,9 @@ change to it has to keep.
 - **R13.** A figure found to have no record behind it is withdrawn from every page, card and diagram in
   one change, and a contract test then refuses it by name, because the résumé it came from may be
   copied from again. It returns only with a source.
+- **R14.** The site offers a resume only when the file itself states nothing R13 has withdrawn. The file
+  is named once, in `profile`, and pinned by hash in `source/resume/README.md`. With none named, no
+  page offers one and the repository publishes none, because a file nobody links is still served.
 
 ## Verification
 
@@ -56,13 +59,14 @@ change to it has to keep.
 npx vitest run tests/unit/recommendations-page.test.tsx tests/unit/interaction-layer.test.tsx
 npx vitest run tests/contract/legend-era.test.ts       # R4, R5
 npx vitest run tests/unit/fold.test.tsx                # R11
+npx vitest run tests/unit/resume-link.test.tsx tests/contract/source.test.ts   # R14
 npx vitest run tests/unit/pulse.test.ts tests/contract/pulse.test.ts   # R12, read from the repository
 npx playwright test tests/e2e/fold.spec.ts             # R11 in a browser
 npx vitest run tests/contract/content.test.ts          # R1, R2, R6
 npm run test:visual                                    # the footer baseline
 ```
 
-R4 is a guard against a specific, likely regression: the served resume still carries the older
+R4 is a guard against a specific, likely regression: resume v15 carries the older
 dates, so a future edit that "corrects" the site toward it would be wrong in a way that looks like a
 fix.
 
@@ -77,6 +81,7 @@ fix.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                             | Covered by                                                                                                             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | R14 added. The resume PDF still stated the three figures R13 withdrew from every page, one click from each of them. It is withdrawn, with its five links and the copy under `source/resume/`, until I supply a corrected one. No test reads inside a PDF, so that check is a person's.                                                                                                             | `tests/contract/source.test.ts`, `tests/unit/resume-link.test.tsx`, `tests/e2e/smoke.spec.ts`                          |
 | 2026-12-22 | R13 added. Three figures withdrawn on Vivek's own check of their sources: Playground's daily request volume and its chunk latency, and the 80% efficiency lift at Gadjoy. The hero's first proof is now the shipped app with its App Store page, so all four hero numbers have a public source; Gadjoy's page says what the sheet did, from the note of 2026-09-27.                                | `tests/contract/retired-claims.test.ts`, `tests/contract/receipts.test.ts`                                             |
 | 2026-11-28 | R12 added (plan four, move 6): a pulse in the footer. The page said it was checkable and had a month for when it was last built; now it also names the last change, linked to its pull request, and the specs and rules in force, all read from the repository at build time. The commit subject itself is not shown: it is not words written for the site. Tests were written first and were red. | `tests/unit/pulse.test.ts`, `tests/contract/pulse.test.ts`, `tests/unit/sections.test.tsx`, `tests/e2e/visual.spec.ts` |
 | 2026-11-28 | R11 added (plan four, move 1): the Career Timeline folds its highlights, the same way and in the same change as Turning Points (SPEC-0006 R13). It was 2,276px on a 412px phone on 2026-11-27. Vivek agreed to the fold on 2026-11-28.                                                                                                                                                             | `tests/unit/fold.test.tsx`, `tests/e2e/fold.spec.ts`                                                                   |

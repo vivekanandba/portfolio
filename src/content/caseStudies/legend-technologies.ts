@@ -215,10 +215,6 @@ export const legendTechnologies: CaseStudy = {
       href: 'https://github.com/vivekanandba/portfolio/tree/main/source/decks',
     },
     {
-      label: 'Original decks — GitHub Release source-decks-2026-09 (sha256 pinned)',
-      href: 'https://github.com/vivekanandba/portfolio/releases/tag/source-decks-2026-09',
-    },
-    {
       label: 'My account of the loop, verbatim — my note of 2026-09-13',
       href: 'https://github.com/vivekanandba/portfolio/blob/main/source/my-notes/2026-09-13-legend-end-to-end.md',
     },

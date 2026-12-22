@@ -82,7 +82,8 @@ export const profileSchema = z.object({
   email: z.string().email(),
   phone: z.string().optional(),
   location: z.string().min(1),
-  resumeFile: z.string().min(1), // filename in /public, prefixed with basePath at use
+  // Filename in /public. Absent while the resume is withdrawn: every link to it goes too (SPEC-0010 R14).
+  resumeFile: z.string().min(1).optional(),
   links: z.array(linkSchema).min(1), // LinkedIn, GitHub, ...
   careerStartYear: z.number().int(), // first professional role — years of experience derive from this
   heroDomains: z.array(z.string().min(1)).min(2), // ordered domain names for the hero badge

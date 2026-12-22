@@ -11,7 +11,8 @@ export const profile: Profile = {
   email: 'vivekanandb@hotmail.com',
   phone: '+91-97381-26623',
   location: 'Bangalore, India',
-  resumeFile: 'Vivekanandb-Resume.pdf',
+  // No resumeFile: v15 was withdrawn on 2026-12-22 because it states three figures
+  // the site has retired. source/resume/README.md says how to put one back.
   links: [
     {
       label: 'LinkedIn',

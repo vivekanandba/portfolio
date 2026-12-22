@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { CaseStudyNav } from '@/components/CaseStudyNav';
 import { OpenPaletteButton } from '@/components/OpenPaletteButton';
-import { profile } from '@/content';
-import { asset } from '@/lib/asset';
+import { ResumeLink } from '@/components/ResumeLink';
 
 // The few places people actually want from a dead link (SPEC-0004 R8).
 const PLACES = [
@@ -50,12 +49,9 @@ export default function NotFound() {
           >
             Back to the portfolio
           </Link>
-          <a
-            href={asset(profile.resumeFile)}
-            className="text-muted hover:text-ink text-sm font-medium no-underline"
-          >
+          <ResumeLink className="text-muted hover:text-ink text-sm font-medium no-underline">
             Resume (PDF) ↗
-          </a>
+          </ResumeLink>
           <OpenPaletteButton className="text-muted hover:text-ink inline-flex items-center gap-2 text-sm font-medium">
             Or search the site{' '}
             <kbd className="border-hairline rounded-sm border px-1.5 py-0.5 text-xs">⌘K</kbd>
