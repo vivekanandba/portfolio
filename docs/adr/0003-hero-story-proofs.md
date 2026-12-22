@@ -2,6 +2,10 @@
 
 **Status:** Accepted
 **Date:** 2026-08-05 (backfilled) **Shipped in:** #24 (structure), #26 (revised leading proof)
+**Amended:** 2026-12-22 — the leading proof below, daily requests at a stated latency, is withdrawn: no
+record supports it as production traffic or as a measurement. The AI era's proof is now the shipped
+app, linked to its App Store page. `profile.heroStat`, which existed to keep that figure in one
+place, is gone. One proof per era stands.
 
 ## Context
 

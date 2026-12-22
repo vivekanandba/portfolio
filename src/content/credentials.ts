@@ -55,7 +55,7 @@ export const patents: Patent[] = [
     kind: 'achievement',
     title: '15,000+ devices repaired · 4.7★ across 549 reviews',
     reference:
-      'Gadjoy Repair Services · 80% ops-efficiency lift from self-built software · still running',
+      'Gadjoy Repair Services · device tracking I built in a shared Excel sheet · still running',
   },
 ];
 

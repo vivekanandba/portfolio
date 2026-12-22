@@ -33,9 +33,9 @@ resume are behind it.
   I think"; Stop Hunger March 2020; the NovaSignal call November 2020. The post keeps those and
   states no month he did not.
 
-- **The 80% operational-efficiency figure** on the project page. The account describes the sheet —
-  book, grid, comments, income form, forecast, cost per device — but not what 80% was measured
-  against.
+- **The résumé PDF the site serves** still states three figures withdrawn from the site on 2026-12-22:
+  Playground's daily request volume and chunk latency, and the 80% efficiency lift at Gadjoy. It needs
+  a corrected export; the master résumé and LinkedIn need the same check.
 - **The photograph of three screens** — an iPhone open, a CAD workstation with rail-client designs, a
   programming setup. Find it; any client design on screen is blurred before publication
   (ADR-0007), as are faces, serials and customer devices.

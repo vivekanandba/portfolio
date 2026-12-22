@@ -22,14 +22,13 @@ export const profile: Profile = {
   careerStartYear: 2011,
   heroDomains: ['Aerospace', 'Healthcare Robotics', 'AI-Native'],
   currentRole: { title: 'Staff Engineer · Internal Technical Co-founder', org: 'Sanas.ai' },
-  heroStat: { value: '430k/day', label: 'requests in production' },
   // One story-proof per era (resume-verbatim claims). Each receipt points at a
-  // record the site already holds (SPEC-0006 R16); the first value is heroStat's.
+  // record the site already holds (SPEC-0006 R16).
   heroProofs: [
     {
-      value: '430k/day',
-      label: 'in production at sub-100ms',
-      receipt: { caseStudy: 'playground', metrics: ['430k/day', '<100ms'] },
+      value: 'Shipped app',
+      label: 'on the App Store, built with AI agents',
+      receipt: { caseStudy: 'sanas-consumer-app', doc: 'Sanas Translate on the App Store' },
     },
     {
       value: 'FDA-cleared',
@@ -62,7 +61,7 @@ export const profile: Profile = {
     {
       phase: 'Entrepreneurship',
       title: 'Gadjoy Repair Services',
-      body: 'Founded a gadget-repair business that still runs today under family (my mother, now my wife) — 15,000+ devices repaired, around 150 a month over nine years, at a 4.7★ rating — plus self-built ops software that lifted operational efficiency by 80%.',
+      body: 'Founded a gadget-repair business that still runs today under family (my mother, now my wife) — 15,000+ devices repaired, around 150 a month over nine years, at a 4.7★ rating — plus the shared Excel sheet I built to run it, with a forecast and the cost of every device.',
       domain: 'entrepreneurial',
     },
     {

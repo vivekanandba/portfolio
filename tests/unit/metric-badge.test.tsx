@@ -11,8 +11,8 @@ describe('parseMetric', () => {
   it.each([
     ['15,000+', { prefix: '', number: 15000, decimals: 0, grouped: true, suffix: '+' }],
     ['4.7★', { prefix: '', number: 4.7, decimals: 1, grouped: false, suffix: '★' }],
-    ['430k/day', { prefix: '', number: 430, decimals: 0, grouped: false, suffix: 'k/day' }],
-    ['<100ms', { prefix: '<', number: 100, decimals: 0, grouped: false, suffix: 'ms' }],
+    ['12k/day', { prefix: '', number: 12, decimals: 0, grouped: false, suffix: 'k/day' }],
+    ['<250ms', { prefix: '<', number: 250, decimals: 0, grouped: false, suffix: 'ms' }],
     ['< 100 mΩ', { prefix: '< ', number: 100, decimals: 0, grouped: false, suffix: ' mΩ' }],
     ['0.96', { prefix: '', number: 0.96, decimals: 2, grouped: false, suffix: '' }],
     ['55,475', { prefix: '', number: 55475, decimals: 0, grouped: true, suffix: '' }],
@@ -116,8 +116,8 @@ describe('MetricBadge', () => {
       addEventListener: () => {},
       removeEventListener: () => {},
     } as unknown as MediaQueryList);
-    render(<MetricBadge value="430k/day" label="requests" />);
+    render(<MetricBadge value="12k/day" label="requests" />);
     expect(observers).toHaveLength(0);
-    expect(screen.getByText('430k/day')).toBeInTheDocument();
+    expect(screen.getByText('12k/day')).toBeInTheDocument();
   });
 });

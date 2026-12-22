@@ -20,7 +20,7 @@ export type Link = z.infer<typeof linkSchema>;
 
 /** A quantified figure rendered as a MetricBadge — shared by projects, the hero, and case studies. */
 export const metricSchema = z.object({
-  value: z.string().min(1), // "430k/day", "<100ms", "40%+"
+  value: z.string().min(1), // "9 languages", "<4s", "40%+"
   label: z.string().min(1),
 });
 export type Metric = z.infer<typeof metricSchema>;
@@ -90,7 +90,6 @@ export const profileSchema = z.object({
     title: z.string().min(1), // "Staff Engineer · Internal Technical Co-founder"
     org: z.string().min(1), // "Sanas.ai"
   }),
-  heroStat: metricSchema, // the hard production number in the hero stats strip
   // The hero's four headline numbers, one per era, each with its receipt (R16).
   heroProofs: z
     .array(

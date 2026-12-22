@@ -72,8 +72,7 @@ export const turningPoints: TurningPoint[] = [
     saw: 'Coding agents stopped being autocomplete and became junior engineers who never sleep — and most of the industry was still using them as autocomplete.',
     bet: 'The leverage moves to whoever can specify, review and verify. Become the engineer who directs the agents, not the one racing them.',
     cost: 'Letting go of writing every line myself, and rebuilding conviction through review gates instead of keystrokes.',
-    proved:
-      'A production consumer app in under four weeks with zero prior mobile experience, and 430k requests a day served at sub-100ms.',
+    proved: 'A production consumer app in under four weeks with zero prior mobile experience.',
     domain: 'ai-native',
     projects: ['sanas-consumer-app', 'speech-intelligence'],
   },

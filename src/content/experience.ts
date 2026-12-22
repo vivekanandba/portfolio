@@ -1,8 +1,8 @@
 import type { Project, Role } from './schema';
 
 /**
- * Flagship projects — every claim and metric verbatim from resume v15 (the
- * served PDF). Claims beyond v15 were removed in v1.2; reinstate only after
+ * Flagship projects — claims and metrics from resume v15 (the served PDF),
+ * except the figures tests/contract/retired-claims.test.ts withdraws. Claims beyond v15 were removed in v1.2; reinstate only after
  * shipping a resume that contains them. Featured ones lead the grid.
  */
 export const projects: Project[] = [
@@ -30,8 +30,8 @@ export const projects: Project[] = [
     summary:
       'Designed a triple-track asynchronous pipeline (FastAPI / Asyncio) running Accent Translation, Noise Cancellation, and Language Translation in one session. Optimized Triton/gRPC inference and autoscaled across AWS EKS and Modal (H100/T4).',
     metrics: [
-      { value: '430k/day', label: 'requests in production' },
-      { value: '<100ms', label: 'chunk latency' },
+      { value: '3 tracks', label: 'concurrent in one session' },
+      { value: 'H100/T4', label: 'GPU autoscaling' },
     ],
     tags: ['FastAPI', 'Triton', 'AWS EKS', 'Modal'],
     featured: true,
@@ -545,7 +545,7 @@ export const roles: Role[] = [
     aside: 'Side venture · family-run',
     highlights: [
       'Founded a gadget-repair business that still runs today — day-to-day operations handed to family (my mother, now my wife): 15,000+ devices repaired at a 4.7★ satisfaction rating, family-operated.',
-      'Built the custom software behind it (ledger, checklists, device tracking) that increased operational efficiency by 80%.',
+      'Moved device tracking from a book to a shared Excel sheet, with comments on every update, income linked from a form, a forecast, and cost per device.',
     ],
   },
   {

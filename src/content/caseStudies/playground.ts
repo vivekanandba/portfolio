@@ -4,23 +4,22 @@ export const playground: CaseStudy = {
   slug: 'playground',
   projectId: 'playground',
   eyebrow: 'Project · Sanas.ai',
-  title: 'Playground — real-time audio orchestration at 430k requests a day',
+  title: 'Playground — three speech models, live, in one session',
   intro:
     'An ElevenLabs-style interactive web platform where Accent Translation, Noise Cancellation, and Language Translation run concurrently in a single session — on live audio, under a hard real-time latency budget.',
   metrics: [
-    { value: '430k/day', label: 'requests in production' },
-    { value: '<100ms', label: 'chunk latency' },
+    { value: '3 tracks', label: 'concurrent in one session' },
     { value: 'H100/T4', label: 'GPU autoscaling' },
   ],
   problem: [
     'An interactive platform for experiencing speech models live means running three heavyweight models concurrently in one session, on streaming audio, without letting any of them block the others.',
-    'Audio is unforgiving: a chunk that misses its latency window is audible. The pipeline had to hold sub-100ms chunk latency while daily volume grew to 430k requests.',
+    'Audio is unforgiving: a chunk that misses its latency window is audible. The pipeline had to keep up with a live stream while all three models ran.',
   ],
   constraints: [
-    'Sub-100ms chunk latency on live streams.',
+    'A real-time budget for every chunk of a live stream.',
     'Three concurrent model tracks (Accent Translation, Noise Cancellation, Language Translation) in one session.',
     'GPU capacity split across two platforms and two hardware classes — AWS EKS and Modal, H100 and T4.',
-    '430k requests a day with automated autoscaling, not hand-tuned capacity.',
+    'Automated autoscaling, not hand-tuned capacity.',
     'A public-facing ingress: hard file limits (30-second / 10MB), signature-based validation, malware scanning, reCAPTCHA v3, and a 10-minute asset TTL to control cost and abuse.',
   ],
   decisions: [
@@ -33,7 +32,7 @@ export const playground: CaseStudy = {
     {
       decision: 'NVIDIA Triton inference served over gRPC rather than HTTP.',
       tradeoff:
-        'A heavier integration than plain HTTP, bought back in wire efficiency and streaming semantics that keep chunk latency under 100ms.',
+        'A heavier integration than plain HTTP, bought back in wire efficiency and streaming semantics that suit live audio.',
     },
     {
       decision: 'Automated autoscaling across AWS EKS and Modal (H100/T4 GPUs).',
@@ -54,12 +53,12 @@ export const playground: CaseStudy = {
     },
   ],
   results: [
-    { value: '430k/day', label: 'requests in production' },
-    { value: '<100ms', label: 'chunk latency held' },
+    { value: 'Live', label: 'as the public demo on sanas.ai' },
+    { value: '3 tracks', label: 'running concurrently in one session' },
   ],
   resultsNote:
     'Deployed live as the corporate showcase at sanas.ai/#playground — the "Live demo" link on the project card goes straight to it.',
   diagramId: 'playground',
   seoDescription:
-    'Project: a triple-track asynchronous audio orchestration pipeline (FastAPI/Asyncio, Triton gRPC, AWS EKS + Modal) holding sub-100ms chunk latency at 430k requests a day.',
+    'Project: a triple-track asynchronous audio orchestration pipeline (FastAPI/Asyncio, Triton gRPC, AWS EKS + Modal) running three speech models live in one session.',
 };

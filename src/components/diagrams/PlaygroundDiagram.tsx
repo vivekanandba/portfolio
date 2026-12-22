@@ -11,7 +11,6 @@ export function PlaygroundDiagram() {
     >
       <DiagramBox x={16} y={160} w={104} h={64} label="Client" sublabel="live audio" />
       <DiagramArrow x1={120} y1={192} x2={168} y2={192} />
-      <DiagramNote x={144} y={150} text="430k req/day" />
 
       <DiagramBox
         x={170}
@@ -35,7 +34,6 @@ export function PlaygroundDiagram() {
       <DiagramArrow x1={320} y1={172} x2={378} y2={72} />
       <DiagramArrow x1={320} y1={192} x2={378} y2={192} />
       <DiagramArrow x1={320} y1={212} x2={378} y2={312} />
-      <DiagramNote x={349} y={130} text="<100ms/chunk" />
 
       <DiagramBox x={380} y={44} w={152} h={56} label="Accent Translation" />
       <DiagramBox x={380} y={164} w={152} h={56} label="Noise Cancellation" />

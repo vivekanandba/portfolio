@@ -12,6 +12,12 @@ export const sanasConsumerApp: CaseStudy = {
     { value: '100%', label: 'iOS/Android parity' },
     { value: '9', label: 'languages localized' },
   ],
+  docs: [
+    {
+      label: 'Sanas Translate on the App Store',
+      href: 'https://apps.apple.com/us/app/sanas-translate/id6748606509',
+    },
+  ],
   problem: [
     'Sanas needed a consumer-grade mobile app, and the conventional answers — months of ramp-up on an unfamiliar stack, or hiring the work out — did not fit the timeline.',
     'The bet: an experienced systems engineer directing coding agents (Cursor / Claude) can reach production quality on an unfamiliar stack faster than they can learn it — if the process has real review gates.',

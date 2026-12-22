@@ -6,7 +6,7 @@ export function GadjoyDiagram() {
     <DiagramShell
       id="gadjoy-diagram"
       title="Gadjoy repair operation and ops software"
-      desc="A device comes in for free diagnosis, gets chip-level / board-level repair with genuine-grade parts, passes a QA and 90-day-warranty check, and is returned — most within 24 hours. Underneath, self-built ops software (ledger, checklists, device tracking) coordinates the whole flow, lifting operational efficiency by 80%."
+      desc="A device comes in for free diagnosis, gets chip-level / board-level repair with genuine-grade parts, passes a QA and 90-day-warranty check, and is returned — most within 24 hours. Underneath, self-built ops software (ledger, checklists, device tracking) coordinates the whole flow."
       viewBox="0 0 720 320"
     >
       <DiagramBox x={16} y={80} w={124} h={68} label="Intake" sublabel="free diagnosis" />
@@ -36,7 +36,7 @@ export function GadjoyDiagram() {
         w={500}
         h={60}
         label="Self-built ops software"
-        sublabel="ledger · checklists · device tracking — 80% operational-efficiency lift"
+        sublabel="ledger · checklists · device tracking — in a shared Excel sheet"
         dashed
       />
       <DiagramNote

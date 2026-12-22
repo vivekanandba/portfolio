@@ -34,7 +34,7 @@ export const gadjoy: CaseStudy = {
       decision:
         'Build custom ops software — a ledger, per-device checklists, and device tracking (Excel used as a functional database) — to run intake through return.',
       tradeoff:
-        'Time spent building tools instead of turning wrenches — it lifted operational efficiency by 80% and kept a tiny team from dropping devices.',
+        'Time spent building tools instead of turning wrenches — it kept a tiny team from dropping devices.',
     },
     {
       decision:
@@ -52,7 +52,7 @@ export const gadjoy: CaseStudy = {
   results: [
     { value: '4.7★', label: 'across 549 Google reviews' },
     { value: '15,000+', label: 'devices repaired' },
-    { value: '80%', label: 'operational-efficiency lift from software' },
+    { value: 'Book → sheet', label: 'device tracking, with a forecast and cost per device' },
     { value: 'Still running', label: 'under family, years on' },
   ],
   resultsNote:

@@ -117,7 +117,6 @@ describe('content invariants for an impactful page', () => {
 
   it('hero identity facts are present', () => {
     expect(profile.currentRole.title).toContain('Staff');
-    expect(profile.heroStat.value.length).toBeGreaterThan(0);
   });
 
   it('roles cover all three disciplines', () => {

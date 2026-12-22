@@ -53,8 +53,8 @@ describe('Hero', () => {
   it('shows the story-proof grid and the computed breadth summary', () => {
     render(<Hero />);
     // One narrative proof per era.
-    expect(screen.getByText(profile.heroStat.value)).toBeInTheDocument();
-    expect(screen.getByText('in production at sub-100ms')).toBeInTheDocument();
+    expect(screen.getByText('Shipped app')).toBeInTheDocument();
+    expect(screen.getByText('on the App Store, built with AI agents')).toBeInTheDocument();
     expect(screen.getByText('FDA-cleared')).toBeInTheDocument();
     expect(screen.getByText('15,000+ repairs')).toBeInTheDocument();
     // Breadth summary is computed, not hardcoded.
@@ -92,13 +92,11 @@ describe('Hero', () => {
     const gadjoy = within(byValue('15,000+ repairs'));
     expect(gadjoy.getByRole('link', { name: /maps\.google\.com/ })).toBeInTheDocument();
     expect(gadjoy.getByText('15,000+ is my own estimate, not a tally')).toBeInTheDocument();
-    // No public record: said in those words, not hidden.
-    expect(
-      within(byValue('430k/day')).getByText('No public record linked yet'),
-    ).toBeInTheDocument();
-    expect(within(byValue('430k/day')).getByRole('link', { name: /Playground/ })).toHaveAttribute(
+    const app = within(byValue('Shipped app'));
+    expect(app.getByRole('link', { name: /apps\.apple\.com/ })).toBeInTheDocument();
+    expect(app.getByRole('link', { name: /Consumer App/ })).toHaveAttribute(
       'href',
-      expect.stringMatching(/^\/work\/playground\/?$/),
+      expect.stringMatching(/^\/work\/sanas-consumer-app\/?$/),
     );
   });
 

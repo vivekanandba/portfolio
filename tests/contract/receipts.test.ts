@@ -15,12 +15,10 @@ describe('the hero’s receipts', () => {
 
   it('gives every headline number a receipt that resolves', () => {
     expect(receipts).toHaveLength(4);
-    // The production number has one source of truth.
-    expect(profile.heroProofs[0].value).toBe(profile.heroStat.value);
   });
 
   it('cites a record that states every figure on the card', () => {
-    // Each figure in the value and the label — 430k, 100ms, 15,000+, 4.7 —
+    // Each figure in the value and the label — 15,000+, 4.7 —
     // must be in what the receipt counts, not only the card's first word.
     for (const { proof, receipt } of receipts) {
       const figures = `${proof.value} ${proof.label}`.match(/\d[\d.,]*\d|\d/g) ?? [];
@@ -35,7 +33,7 @@ describe('the hero’s receipts', () => {
       receipts.map(({ proof, receipt }) => [proof.value, receipt.where.href]),
     );
     expect(cited).toEqual({
-      '430k/day': '/work/playground/',
+      'Shipped app': '/work/sanas-consumer-app/',
       'FDA-cleared': '/work/gcp-telemetry/',
       'US patent': '#credentials',
       '15,000+ repairs': '/work/gadjoy/',
@@ -51,10 +49,8 @@ describe('the hero’s receipts', () => {
     }
   });
 
-  it('has no public record for these, today — a list to close, not to grow', () => {
-    expect(receipts.filter((r) => r.receipt.source === null).map((r) => r.proof.value)).toEqual([
-      '430k/day',
-    ]);
+  it('has a public record for every one', () => {
+    expect(receipts.filter((r) => r.receipt.source === null).map((r) => r.proof.value)).toEqual([]);
   });
 
   it('says which figure its source does not vouch for', () => {

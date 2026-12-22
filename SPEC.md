@@ -166,7 +166,7 @@ with a visible _my account only_ marker; a claim corroborated by a third-party r
 The hero states **one narrative proof per era**, not raw scale — delivery speed alone no longer
 differentiates anyone:
 
-- **430k/day** — in production at sub-100ms
+- **Shipped app ↗** — on the App Store, built with AI agents
 - **FDA-cleared** — robotic platform, cloud stack
 - **US patent ↗** — vascular-flow imaging (links the **granted** patent, not the application)
 - **15,000+ repairs** — 4.7★, own business
