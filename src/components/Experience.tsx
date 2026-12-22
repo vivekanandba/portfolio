@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DomainIcon } from './Icon';
 import { Section } from './Section';
 import { ProjectCard } from './ProjectCard';
 import { ShowMore } from './ShowMore';
@@ -80,8 +81,9 @@ export function Experience() {
             {CHAPTERS.map(({ domain, items }) => (
               <section key={domain} className="mt-8" aria-label={DOMAIN_LABELS[domain]}>
                 <h4
-                  className={`text-xs font-semibold tracking-[0.14em] uppercase ${domainColor(domain).text}`}
+                  className={`flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] uppercase ${domainColor(domain).text}`}
                 >
+                  <DomainIcon domain={domain} size={14} />
                   {DOMAIN_LABELS[domain]}
                 </h4>
                 <ul className="mt-3 grid gap-x-10 sm:grid-cols-2">

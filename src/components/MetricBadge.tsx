@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 type MetricBadgeProps = {
   value: string;
   label: string;
+  /** The number's text colour: a card passes its discipline's (SPEC-0006 R14). */
+  tone?: string;
 };
 
 export type ParsedMetric = {
@@ -49,7 +51,7 @@ const DURATION_MS = 900;
  * certainty; the server-rendered text is always the final value, so without
  * JavaScript, under reduced motion, or without an observer nothing moves.
  */
-export function MetricBadge({ value, label }: MetricBadgeProps) {
+export function MetricBadge({ value, label, tone = 'text-accent' }: MetricBadgeProps) {
   const parsed = useMemo(() => parseMetric(value), [value]);
   const [shown, setShown] = useState(value);
   const ref = useRef<HTMLSpanElement>(null);
@@ -92,7 +94,7 @@ export function MetricBadge({ value, label }: MetricBadgeProps) {
 
   return (
     <div className="flex flex-col">
-      <span ref={ref} className="tabular font-display text-accent text-2xl font-semibold">
+      <span ref={ref} className={`tabular font-display text-2xl font-semibold ${tone}`}>
         {shown}
       </span>
       <span className="text-muted text-sm">{label}</span>

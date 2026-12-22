@@ -215,7 +215,11 @@ describe('About (The Arc)', () => {
         ['data-arc-role', 'data-arc-era', 'data-arc-open'].some((a) => m.hasAttribute(a)),
       ).toBe(true);
     }
-    expect(arc.querySelectorAll('a, svg, [data-arc-panel]')).toHaveLength(0);
+    expect(arc.querySelectorAll('a, [data-arc-panel]')).toHaveLength(0);
+    // One industry mark per label (R17), and no other drawing.
+    const labels = arc.querySelectorAll('[data-arc-era]');
+    expect(arc.querySelectorAll('svg')).toHaveLength(labels.length);
+    for (const l of labels) expect(l.querySelectorAll('svg')).toHaveLength(1);
     for (const b of arc.querySelectorAll('button')) expect(b).toHaveAttribute('data-arc-open');
   });
 });

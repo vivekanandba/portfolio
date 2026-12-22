@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { asset } from '@/lib/asset';
 import { caseStudies, patents, profile } from '@/content';
 import { resolveReceipt, type Receipt } from '@/lib/receipts';
+import { Icon } from './Icon';
 import { OrgConstellation } from './OrgConstellation';
 import { TourButtons } from './Tours';
 
@@ -169,7 +170,7 @@ function ProofReceipt({
           {label}
           <span className="receipt-cue text-muted/80 group-open:text-accent whitespace-nowrap">
             {' '}
-            · receipt
+            · <Icon name="receipt" size={12} className="align-[-1px]" /> receipt
           </span>
         </span>
       </summary>

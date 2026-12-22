@@ -13,6 +13,7 @@ import { aboutYears, arcModel, arcSentence, yearOf } from '@/lib/arc';
 import { arcPanels, type ArcPanel, type PanelSources } from '@/lib/arc-panels';
 import { asset } from '@/lib/asset';
 import { disciplineColor, domainColor, domainLabel, domainShortLabel } from '@/lib/domain';
+import { DomainIcon, Icon } from './Icon';
 import { creditSource, resolveStrip, type ResolvedFrame } from '@/lib/strip';
 
 type Beat = { domain?: Domain; phase: string; title: string; body: string };
@@ -130,9 +131,7 @@ export function Arc({ roles = allRoles, now, sources = siteSources() }: ArcProps
                       style={{ left: pct(era.x), width: pct(era.w) }}
                       className="text-muted absolute top-0 block overflow-hidden pr-1 text-[11px] leading-4 font-semibold tracking-[0.12em] text-ellipsis whitespace-nowrap uppercase"
                     >
-                      <span
-                        className={`mr-1.5 inline-block h-[7px] w-[7px] rounded-full align-[1px] ${domainColor(era.domain).bg}`}
-                      />
+                      <DomainIcon domain={era.domain} size={12} className="mr-1 align-[-1.5px]" />
                       {lane.alongside ? (
                         era.companies.join(' · ')
                       ) : (
@@ -249,10 +248,7 @@ function ArcPanelView({ panel: p, open }: { panel: Panel; open: boolean }) {
         id={`${p.id}-title`}
         className="mb-6 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-lg font-semibold"
       >
-        <span
-          aria-hidden="true"
-          className={`inline-block h-2.5 w-2.5 self-center rounded-full ${domainColor(p.domain).bg}`}
-        />
+        <DomainIcon domain={p.domain} size={20} className="self-center" />
         <span className="text-ink">{domainLabel(p.domain)}</span>
         <span className="tabular text-muted text-sm font-normal">
           <span className={`font-medium ${disciplineColor(p.track).text}`}>{p.track}</span>
@@ -312,7 +308,8 @@ function ArcPanelView({ panel: p, open }: { panel: Panel; open: boolean }) {
       </div>
 
       <div className="mt-8">
-        <h4 className="text-muted mb-3 text-xs font-medium tracking-[0.18em] uppercase">
+        <h4 className="text-muted mb-3 flex items-center gap-1.5 text-xs font-medium tracking-[0.18em] uppercase">
+          <Icon name="photograph" size={14} />
           Photographs
         </h4>
         {p.frames.length > 0 ? (
